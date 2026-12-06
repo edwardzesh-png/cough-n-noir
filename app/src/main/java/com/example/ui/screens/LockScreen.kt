@@ -66,7 +66,7 @@ import com.example.security.AppLockManager
 import com.example.security.BiometricAvailability
 
 /**
- * Biometric + 4-digit PIN lock screen adapted to Coagh-n-Noir. Vnutryanka edition
+ * Biometric + 4-digit PIN lock screen adapted to Cough-n-Noir. Vnutryanka edition
  * with obsidian/cyan Liquid Glass aesthetic and Vnutryanka seal watermark.
  */
 @Composable
@@ -154,7 +154,7 @@ fun KochNoirLockScreen(
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "Coagh-n-Noir",
+                        text = "Cough-n-Noir",
                         fontSize = 21.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = Color(0xFFF1F5F9)
@@ -190,7 +190,7 @@ fun KochNoirLockScreen(
                 }
 
                 Text(
-                    text = "Coagh-n-Noir защищён",
+                    text = "Cough-n-Noir защищён",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color(0xFFF8FAFC),
@@ -398,19 +398,34 @@ fun KochNoirLockScreen(
                     border = BorderStroke(1.dp, Color(0x3338BDF8)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text(
-                        text = buildAnnotatedString {
-                            withStyle(SpanStyle(color = Color(0xFF94A3B8))) {
-                                append("Идея и концепция: Ирвин Эрвестский | ")
-                            }
-                            withStyle(SpanStyle(color = Color(0xFF22D3EE), fontWeight = FontWeight.Medium)) {
-                                append("Внутрянка WorkShop est. 2026")
-                            }
-                        },
-                        fontSize = 12.sp,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                    )
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "Идея и концепция: Ирвин Эрвестский",
+                            fontSize = 12.sp,
+                            color = Color(0xFF94A3B8),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = ".",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF38BDF8),
+                            textAlign = TextAlign.Center
+                        )
+                        Text(
+                            text = "Внутрянка WorkShop est. 2026",
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF22D3EE),
+                            textAlign = TextAlign.Center
+                        )
+                    }
                 }
             }
         }

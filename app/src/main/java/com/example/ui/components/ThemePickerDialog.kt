@@ -165,7 +165,7 @@ fun ThemePickerDialog(
                                     )
                                 }
                                 Text(
-                                    text = "Coagh-n-Noir · Предпросмотр токенов",
+                                    text = "Cough-n-Noir · Предпросмотр токенов",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
                                 )

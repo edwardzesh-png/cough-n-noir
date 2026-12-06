@@ -158,7 +158,7 @@ private fun QuickDictationSheet(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (isProcessText) "Coagh-n-Noir: Голосовая правка" else "Coagh-n-Noir: Быстрая диктовка",
+                        text = if (isProcessText) "Cough-n-Noir: Голосовая правка" else "Cough-n-Noir: Быстрая диктовка",
                         style = MaterialTheme.typography.titleMedium
                     )
                     IconButton(onClick = onDismiss) {
@@ -320,7 +320,7 @@ private fun QuickDictationSheet(
                     OutlinedButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                            cm.setPrimaryClip(ClipData.newPlainText("Coagh-n-Noir", resultText))
+                            cm.setPrimaryClip(ClipData.newPlainText("Cough-n-Noir", resultText))
                             Toast.makeText(context, "Скопировано", Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f)
@@ -345,7 +345,7 @@ private fun QuickDictationSheet(
                                         modelUsed = "quick_sheet",
                                         providerId = "quick_sheet"
                                     )
-                                    Toast.makeText(context, "Сохранено в Coagh-n-Noir", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, "Сохранено в Cough-n-Noir", Toast.LENGTH_SHORT).show()
                                 }
                             }
                         },

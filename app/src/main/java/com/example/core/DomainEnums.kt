@@ -6,18 +6,20 @@ import android.os.Build
 
 enum class UiLanguage(val code: String, val displayName: String) {
     SYSTEM("system", "System"),
-    RU("ru", "Русский"),
+    BE("be", "Беларуская"),
+    UK("uk", "Украiнская"),
     EN("en", "English"),
     PL("pl", "Polski"),
-    UK("uk", "Українська")
+    RU("ru", "Русский")
 }
 
 enum class SpeechLanguage(val bcp47: String, val shortCode: String, val label: String) {
     AUTO("auto", "AUTO", "Auto"),
-    RU("ru-RU", "RU", "Русский"),
+    BE("be-BY", "BE", "Беларуская"),
+    UK("uk-UA", "UK", "Украiнская"),
     EN("en-US", "EN", "English"),
     PL("pl-PL", "PL", "Polski"),
-    UK("uk-UA", "UK", "Українська")
+    RU("ru-RU", "RU", "Русский")
 }
 
 enum class ProcessingLevel(val id: String) {

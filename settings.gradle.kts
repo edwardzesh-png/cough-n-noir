@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "Coagh-n-Noir. Vnutryanka edition"
+rootProject.name = "Cough-n-Noir. Vnutryanka edition"
 
 include(":app")

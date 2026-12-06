@@ -68,18 +68,20 @@ object AppStringsProvider {
             UiLanguage.SYSTEM -> {
                 val sys = Locale.getDefault().language.lowercase()
                 when {
-                    sys.startsWith("ru") -> UiLanguage.RU
-                    sys.startsWith("pl") -> UiLanguage.PL
+                    sys.startsWith("be") -> UiLanguage.BE
                     sys.startsWith("uk") -> UiLanguage.UK
+                    sys.startsWith("pl") -> UiLanguage.PL
+                    sys.startsWith("ru") -> UiLanguage.RU
                     else -> UiLanguage.EN
                 }
             }
             else -> lang
         }
         return when (resolved) {
-            UiLanguage.RU -> ru
-            UiLanguage.PL -> pl
+            UiLanguage.BE -> be
             UiLanguage.UK -> uk
+            UiLanguage.PL -> pl
+            UiLanguage.RU -> ru
             else -> en
         }
     }
@@ -108,7 +110,7 @@ object AppStringsProvider {
         levelMaximum = "Максимум",
         recentNotes = "Последние заметки",
         noNotesTitle = "Пока нет записей",
-        noNotesSubtitle = "Надиктуйте мысль или импортируйте аудио — Coagh-n-Noir превратит речь в чистый текст.",
+        noNotesSubtitle = "Надиктуйте мысль или импортируйте аудио — Cough-n-Noir превратит речь в чистый текст.",
         searchNotesHint = "Поиск по заметкам, тегам, папкам...",
         allNotes = "Все",
         favorites = "Избранное",
@@ -168,7 +170,7 @@ object AppStringsProvider {
         levelMaximum = "Maximum",
         recentNotes = "Recent Notes",
         noNotesTitle = "No notes yet",
-        noNotesSubtitle = "Dictate a thought or import audio — Coagh-n-Noir turns natural speech into structured prose.",
+        noNotesSubtitle = "Dictate a thought or import audio — Cough-n-Noir turns natural speech into structured prose.",
         searchNotesHint = "Search notes, tags, folders...",
         allNotes = "All",
         favorites = "Favorites",
@@ -228,7 +230,7 @@ object AppStringsProvider {
         levelMaximum = "Maksimum",
         recentNotes = "Ostatnie notatki",
         noNotesTitle = "Brak notatek",
-        noNotesSubtitle = "Podyktuj myśl lub zaimportuj nagranie — Coagh-n-Noir ułoży tekst.",
+        noNotesSubtitle = "Podyktuj myśl lub zaimportuj nagranie — Cough-n-Noir ułoży tekst.",
         searchNotesHint = "Szukaj w notatkach, tagach, folderach...",
         allNotes = "Wszystkie",
         favorites = "Ulubione",
@@ -288,7 +290,7 @@ object AppStringsProvider {
         levelMaximum = "Максимум",
         recentNotes = "Останні нотатки",
         noNotesTitle = "Поки що немає записів",
-        noNotesSubtitle = "Надиктуйте думку або імпортуйте аудіо — Coagh-n-Noir перетворить мовлення на чистий текст.",
+        noNotesSubtitle = "Надиктуйте думку або імпортуйте аудіо — Cough-n-Noir перетворить мовлення на чистий текст.",
         searchNotesHint = "Пошук за нотатками, тегами, папками...",
         allNotes = "Усі",
         favorites = "Вибране",
@@ -322,5 +324,65 @@ object AppStringsProvider {
         recoverDraftPrompt = "Знайдено незавершений запис після збою",
         recoverAction = "Відновити",
         discardAction = "Видалити"
+    )
+
+    private val be = AppStrings(
+        navStudio = "Студыя",
+        navLibrary = "Нататкі",
+        navAssistant = "Асістэнт",
+        navSettings = "Налады",
+        studioSubtitle = "Галасавы нататнік і ШІ-рэдактар",
+        tapToRecord = "Націсніце для дыктоўкі",
+        recordingLive = "Ідзе запіс",
+        recordingPaused = "Запіс на паўзе",
+        processingAi = "Апрацоўка ШІ...",
+        pause = "Паўза",
+        resume = "Працягнуць",
+        stopAndProcess = "Гатова",
+        importAudioVideo = "Імпарт аўдыя / відэа",
+        voiceCommandsMode = "Галасавыя каманды",
+        quickOverlay = "Хуткі ўвод",
+        styleLabel = "Стыль",
+        speechLangLabel = "Мова",
+        outputLangLabel = "Вынік",
+        levelMinimal = "Мінімум",
+        levelBalanced = "Сярэдні",
+        levelMaximum = "Максімум",
+        recentNotes = "Апошнія нататкі",
+        noNotesTitle = "Пакуль няма запісаў",
+        noNotesSubtitle = "Надыктуйце думку або імпартуйце аўдыя — Cough-n-Noir ператворыць маўленне ў чысты тэкст.",
+        searchNotesHint = "Пошук па нататках, тэгах, папках...",
+        allNotes = "Усе",
+        favorites = "Выбранае",
+        archive = "Архіў",
+        trash = "Сметніца",
+        superSummary = "SuperSummary",
+        combineNotes = "Аб'яднаць нататкі",
+        editorProcessed = "Апрацаваны",
+        editorOriginal = "Транскрыпт",
+        editorHistory = "Версіі",
+        editorDiff = "Параўнанне",
+        reprocess = "Пераапрацаваць",
+        voiceEdit = "Галасавая праўка",
+        appendDictation = "Дадыктаваць",
+        copyText = "Капіяваць",
+        exportShare = "Экспарт",
+        readAloud = "Агучыць",
+        assistantTitle = "ШІ-асістэнт па нататках",
+        assistantHint = "Запытайце пра задачы, ідэі ці праекты з нататак...",
+        selectContextNotes = "Кантэкст нататак",
+        send = "Адправіць",
+        settingsTitle = "Налады",
+        aiProvidersSection = "Правайдары ШІ і API-ключы",
+        offlineModelsSection = "Афлайн-рэжым і лакальныя мадэлі",
+        stylesSection = "Стылі і ўзор пісьма",
+        dictionarySection = "Карыстальніцкі слоўнік",
+        systemInputSection = "Сістэмны ўвод і клавіятура",
+        integrationsSection = "Інтэграцыі, чарга і MCP",
+        privacyBackupSection = "Прыватнасць і рэзервовыя копіі",
+        appearanceSection = "Тэма, мова і шрыфт",
+        recoverDraftPrompt = "Знойдзены незавершаны запіс пасля збою",
+        recoverAction = "Аднавіць",
+        discardAction = "Выдаліць"
     )
 }

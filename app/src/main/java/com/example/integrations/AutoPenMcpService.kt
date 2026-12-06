@@ -214,7 +214,7 @@ class AutoPenMcpService : Service() {
 
     private fun buildNotification(text: String): Notification =
         NotificationCompat.Builder(this, AutoPenApplication.CHANNEL_SYNC)
-            .setContentTitle("Coagh-n-Noir MCP")
+            .setContentTitle("Cough-n-Noir MCP")
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_tile_mic)
             .setOngoing(true)

@@ -71,10 +71,11 @@ import com.example.ui.AutoPenViewModel
 import com.example.ui.components.KochNoirBackdropLayer
 import com.example.ui.components.ThemePickerDialog
 import com.example.ui.screens.AssistantScreen
-import com.example.ui.screens.CoaghNoirAuthScreen
+import com.example.ui.screens.CoughNoirAuthScreen
 import com.example.ui.screens.EditorScreen
 import com.example.ui.screens.KochNoirLockScreen
 import com.example.ui.screens.LibraryScreen
+import com.example.ui.screens.ModelsCatalogScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StudioScreen
 import com.example.ui.theme.AutoPenTheme
@@ -87,6 +88,7 @@ object AutoPenRoutes {
     const val LIBRARY = "library"
     const val ASSISTANT = "assistant"
     const val SETTINGS = "settings"
+    const val MODELS_INFO = "models_info"
     const val EDITOR = "editor/{noteId}"
     fun editor(noteId: Long) = "editor/$noteId"
 }
@@ -179,7 +181,7 @@ class MainActivity : FragmentActivity() {
                 ) {
                     val signedInUser = currentUser
                     if (signedInUser == null) {
-                        CoaghNoirAuthScreen(
+                        CoughNoirAuthScreen(
                             autoSigningIn = autoSignInChecking,
                             onAuthSuccess = {
                                 currentUser = Firebase.auth.currentUser
@@ -409,7 +411,15 @@ private fun AutoPenAppShell(
                             currentUser = currentUser,
                             cloudSyncViewModel = cloudSyncViewModel,
                             cloudSyncState = cloudSyncState,
-                            onOpenThemePicker = onOpenThemePicker
+                            onOpenThemePicker = onOpenThemePicker,
+                            onOpenModelsCatalog = { navController.navigate(AutoPenRoutes.MODELS_INFO) }
+                        )
+                    }
+                    composable(AutoPenRoutes.MODELS_INFO) {
+                        ModelsCatalogScreen(
+                            viewModel = viewModel,
+                            strings = strings,
+                            onBack = { navController.popBackStack() }
                         )
                     }
                     composable(

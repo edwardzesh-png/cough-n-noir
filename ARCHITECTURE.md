@@ -1,4 +1,4 @@
-# Koch-&-Noir. Vnutryanka edition — Архитектура проекта
+# Cough-n-Noir. Vnutryanka edition — Архитектура проекта
 
 ## Логические модули (`com.example.*`)
 

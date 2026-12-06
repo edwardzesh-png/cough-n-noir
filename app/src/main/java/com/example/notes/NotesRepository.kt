@@ -561,7 +561,7 @@ class NotesRepository(
     }
 
     private fun deriveTitle(text: String): String {
-        val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "Заметка Coagh-n-Noir"
+        val firstLine = text.lineSequence().firstOrNull { it.isNotBlank() }?.trim() ?: "Заметка Cough-n-Noir"
         val clean = firstLine.removePrefix("#").removePrefix("*").trim()
         return if (clean.length > 52) clean.take(52) + "…" else clean
     }

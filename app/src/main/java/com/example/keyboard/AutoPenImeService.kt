@@ -15,11 +15,15 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.example.MainActivity
 import com.example.core.AutoPenGraph
 import com.example.core.SpeechLanguage
@@ -52,6 +56,7 @@ class AutoPenImeService : InputMethodService() {
     private lateinit var langButton: Button
     private lateinit var styleButton: Button
     private lateinit var translateButton: Button
+    private var currentRootView: View? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -65,15 +70,52 @@ class AutoPenImeService : InputMethodService() {
         super.onDestroy()
     }
 
+    override fun onConfigureWindow(win: Window, isFullscreen: Boolean, isCandidatesOnly: Boolean) {
+        super.onConfigureWindow(win, isFullscreen, isCandidatesOnly)
+        @Suppress("DEPRECATION")
+        win.navigationBarColor = Color.parseColor("#0B1120")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            win.isNavigationBarContrastEnforced = false
+        }
+    }
+
+    override fun onEvaluateFullscreenMode(): Boolean = false
+
+    override fun onComputeInsets(outInsets: Insets) {
+        super.onComputeInsets(outInsets)
+        if (!isFullscreenMode) {
+            val root = currentRootView
+            val inputHeight = root?.height ?: 0
+            val decorHeight = window?.window?.decorView?.height ?: 0
+            val top = if (decorHeight > inputHeight && inputHeight > 0) {
+                decorHeight - inputHeight
+            } else {
+                outInsets.contentTopInsets
+            }
+            outInsets.contentTopInsets = top
+            outInsets.visibleTopInsets = top
+            outInsets.touchableInsets = Insets.TOUCHABLE_INSETS_CONTENT
+            if (decorHeight > 0 && inputHeight > 0) {
+                outInsets.touchableRegion.set(0, top, window?.window?.decorView?.width ?: 0, decorHeight)
+            }
+        }
+    }
+
     override fun onCreateInputView(): View {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#0B1120"))
-            setPadding(dp(10), dp(10), dp(10), dp(14))
+            setPadding(dp(8), dp(6), dp(8), dp(4))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT
             )
+        }
+        currentRootView = root
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val navInsets = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.setPadding(dp(8), dp(6), dp(8), dp(4) + navInsets.bottom)
+            insets
         }
 
         // Top controls row: Lang | Style | Translate | Edit Selected | Settings
@@ -91,23 +133,27 @@ class AutoPenImeService : InputMethodService() {
             selectedStyleIndex = (selectedStyleIndex + 1) % BuiltInStyles.all.size
             styleButton.text = BuiltInStyles.all[selectedStyleIndex].name.take(14)
         }
-        translateButton = chipButton("TR: OFF") {
+        translateButton = chipButton("Перевод: ВЫКЛ") {
             translateEnabled = !translateEnabled
-            translateButton.text = if (translateEnabled) "TR: ON" else "TR: OFF"
+            translateButton.text = if (translateEnabled) "Перевод: ВКЛ" else "Перевод: ВЫКЛ"
         }
-        val editSelBtn = chipButton("ИИ-правка") {
-            processSelectedTextInEditor()
+        val collapseBtn = chipButton("▼") {
+            requestHideSelf(0)
+        }
+        val gboardBtn = chipButton("⌨ Gboard") {
+            switchToStandardKeyboard()
         }
         val settingsBtn = chipButton("⚙") {
             val intent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
         }
 
-        topRow.addView(langButton, weightParams(1f))
-        topRow.addView(styleButton, weightParams(1.4f))
-        topRow.addView(translateButton, weightParams(0.9f))
-        topRow.addView(editSelBtn, weightParams(1.1f))
-        topRow.addView(settingsBtn, weightParams(0.55f))
+        topRow.addView(collapseBtn, weightParams(0.55f))
+        topRow.addView(langButton, weightParams(0.85f))
+        topRow.addView(styleButton, weightParams(1.25f))
+        topRow.addView(translateButton, weightParams(0.95f))
+        topRow.addView(gboardBtn, weightParams(1.05f))
+        topRow.addView(settingsBtn, weightParams(0.45f))
         root.addView(topRow)
 
         // Status & Live transcript bar
@@ -115,7 +161,7 @@ class AutoPenImeService : InputMethodService() {
             setTextColor(Color.parseColor("#94A3B8"))
             textSize = 12f
             setPadding(dp(4), dp(8), dp(4), dp(4))
-            text = "Клавиатура Coagh-n-Noir (Vnutryanka edition) — нажмите микрофон"
+            text = "Клавиатура Cough-n-Noir (Vnutryanka edition) — нажмите микрофон"
         }
         root.addView(statusLabel)
 
@@ -175,12 +221,13 @@ class AutoPenImeService : InputMethodService() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val switchImeBtn = keyButton("🌐") {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                switchToNextInputMethod(false)
-            } else {
-                @Suppress("DEPRECATION")
-                switchInputMethod(null)
+        val switchImeBtn = keyButton("⌨ Gboard") {
+            switchToStandardKeyboard()
+        }.apply {
+            setOnLongClickListener {
+                val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+                imm?.showInputMethodPicker()
+                true
             }
         }
         val undoBtn = keyButton("↶ Отмена") {
@@ -203,25 +250,41 @@ class AutoPenImeService : InputMethodService() {
                 ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER))
             }
         }
+        val collapseKeyBtn = keyButton("▼") {
+            requestHideSelf(0)
+        }
         val backspaceBtn = keyButton("⌫") {
             currentInputConnection?.deleteSurroundingText(1, 0)
         }
 
-        bottomRow.addView(switchImeBtn, weightParams(0.7f))
-        bottomRow.addView(undoBtn, weightParams(1f))
-        bottomRow.addView(spaceBtn, weightParams(1.6f))
-        bottomRow.addView(enterBtn, weightParams(0.75f))
-        bottomRow.addView(backspaceBtn, weightParams(0.75f))
+        bottomRow.addView(collapseKeyBtn, weightParams(0.55f))
+        bottomRow.addView(switchImeBtn, weightParams(1.1f))
+        bottomRow.addView(undoBtn, weightParams(0.9f))
+        bottomRow.addView(spaceBtn, weightParams(1.3f))
+        bottomRow.addView(enterBtn, weightParams(0.65f))
+        bottomRow.addView(backspaceBtn, weightParams(0.65f))
         root.addView(bottomRow)
 
         return root
+    }
+
+    private fun switchToStandardKeyboard() {
+        val switched = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            switchToPreviousInputMethod()
+        } else {
+            false
+        }
+        if (!switched) {
+            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+            imm?.showInputMethodPicker()
+        }
     }
 
     private fun toggleVoiceCapture() {
         val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (!hasMic) {
-            statusLabel.text = "Требуется разрешение на микрофон — откройте Coagh-n-Noir"
+            statusLabel.text = "Требуется разрешение на микрофон — откройте Cough-n-Noir"
             val intent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             return
@@ -349,7 +412,7 @@ class AutoPenImeService : InputMethodService() {
 
     private fun copyToClipboard(text: String) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Coagh-n-Noir", text))
+        cm.setPrimaryClip(ClipData.newPlainText("Cough-n-Noir", text))
         Toast.makeText(this, "Скопировано в буфер обмена", Toast.LENGTH_SHORT).show()
     }
 

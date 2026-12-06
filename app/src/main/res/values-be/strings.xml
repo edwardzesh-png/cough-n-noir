@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Cough-n-Noir</string>
+    <string name="quick_dictation_label">Дыктоўка Cough-n-Noir</string>
+    <string name="ime_name">Клавіятура Cough-n-Noir</string>
+    <string name="ime_subtype_multilingual">Cough-n-Noir Шматмоўны голас</string>
+    <string name="tile_dictate_label">Запіс Cough-n-Noir</string>
+    <string name="widget_name">Студыя Cough-n-Noir</string>
+    <string name="widget_record_cd">Пачаць запіс у Cough-n-Noir</string>
+    <string name="widget_subtitle_text">Vnutryanka edition · голас і ШІ</string>
+    <string name="widget_dictate_action">Дыктаваць</string>
+    <string name="accessibility_service_label">Плаваючая кнопка Cough-n-Noir</string>
+    <string name="accessibility_service_desc">Паказвае плаваючую кнопку мікрафона паверх праграм для дыктоўкі і ўстаўкі тэксту ў актыўныя палі (акрамя пароляў).</string>
+    <string name="recording_channel_name">Запіс голасу</string>
+    <string name="recording_channel_desc">Апавяшчэнне актыўнага фонавага запісу з мікрафона</string>
+    <string name="sync_channel_name">Інтэграцыі і MCP</string>
+    <string name="sync_channel_desc">Стан лакальнага MCP-сервера і чаргі сінхранізацыі</string>
+    <string name="nav_studio">Студыя</string>
+    <string name="nav_library">Нататкі</string>
+    <string name="nav_assistant">Асістэнт</string>
+    <string name="nav_settings">Налады</string>
+</resources>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudSync
@@ -47,7 +48,7 @@ import com.example.ui.components.StudioCard
 import com.example.ui.theme.LocalStudioTokens
 
 @Composable
-fun CoaghNoirAuthScreen(
+fun CoughNoirAuthScreen(
     autoSigningIn: Boolean,
     onAuthSuccess: () -> Unit,
     modifier: Modifier = Modifier
@@ -79,7 +80,7 @@ fun CoaghNoirAuthScreen(
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.ic_vnutryanka_seal),
-                    contentDescription = "Логотип Coagh-n-Noir",
+                    contentDescription = "Логотип Cough-n-Noir",
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxSize()
@@ -92,7 +93,7 @@ fun CoaghNoirAuthScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Coagh-n-Noir",
+                    text = "Cough-n-Noir",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onBackground,
@@ -189,6 +190,42 @@ fun CoaghNoirAuthScreen(
                                 errorMessage = err.localizedMessage ?: "Не удалось выполнить вход через Google"
                             }
                         }
+                    )
+                }
+            }
+
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.65f),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                ) {
+                    Text(
+                        text = "Идея и концепция: Ирвин Эрвестский",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = ".",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
+                    )
+                    Text(
+                        text = "Внутрянка WorkShop est. 2026",
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center
                     )
                 }
             }

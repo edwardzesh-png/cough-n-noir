@@ -1,4 +1,4 @@
-# Koch-&-Noir. Vnutryanka edition — Статус реализации (IMPLEMENTATION_STATUS.md)
+# Cough-n-Noir. Vnutryanka edition — Статус реализации (IMPLEMENTATION_STATUS.md)
 
 Статусы:
 - **PASS** — реализован, скомпилирован и проверен автотестами/сборкой.

@@ -917,7 +917,7 @@ class AutoPenViewModel(application: Application) : AndroidViewModel(application)
 
     fun copyTextToClipboard(text: String) {
         val cm = appContext.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Coagh-n-Noir", text))
+        cm.setPrimaryClip(ClipData.newPlainText("Cough-n-Noir", text))
         postToast("Скопировано в буфер обмена")
     }
 

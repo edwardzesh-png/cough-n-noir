@@ -109,7 +109,7 @@ class CloudWhisperSpeechProvider(
     private fun transcribeGoogleCloud(request: SttRequest, baseUrl: String, apiKey: String): SttResult {
         val audioB64 = Base64.encodeToString(request.audioFile.readBytes(), Base64.NO_WRAP)
         val lang = if (request.languageCode == "auto") "ru-RU" else request.languageCode
-        val altLangs = listOf("en-US", "pl-PL", "uk-UA", "ru-RU").filter { it != lang }
+        val altLangs = listOf("be-BY", "uk-UA", "en-US", "pl-PL", "ru-RU").filter { it != lang }
         val payload = JSONObject().apply {
             put("config", JSONObject().apply {
                 put("encoding", "LINEAR16")

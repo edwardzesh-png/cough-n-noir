@@ -189,7 +189,7 @@ fun StudioScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Coagh-n-Noir",
+                        text = "Cough-n-Noir",
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.onBackground
                     )

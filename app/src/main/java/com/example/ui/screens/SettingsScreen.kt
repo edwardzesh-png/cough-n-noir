@@ -12,6 +12,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,6 +33,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudSync
 import androidx.compose.material.icons.filled.Delete
@@ -40,7 +42,10 @@ import androidx.compose.material.icons.filled.Key
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.NorthEast
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerifiedUser
@@ -76,13 +81,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -112,6 +120,10 @@ import com.example.ui.components.DynamicThemeBackdropCard
 import com.example.ui.components.StudioCard
 import com.example.ui.overlay.QuickDictationActivity
 import com.google.firebase.auth.FirebaseUser
+import android.widget.Toast
+import androidx.compose.ui.text.style.TextAlign
+import androidx.core.content.FileProvider
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -125,9 +137,11 @@ fun SettingsScreen(
     currentUser: FirebaseUser? = null,
     cloudSyncViewModel: CloudSyncViewModel? = null,
     cloudSyncState: CloudSyncUiState? = null,
-    onOpenThemePicker: () -> Unit = {}
+    onOpenThemePicker: () -> Unit = {},
+    onOpenModelsCatalog: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val styles by viewModel.styles.collectAsStateWithLifecycle()
     val dictionary by viewModel.dictionary.collectAsStateWithLifecycle()
@@ -159,16 +173,15 @@ fun SettingsScreen(
     }
     val sectionAnchors = remember {
         listOf(
-            SettingsSectionAnchor("theme", "Тема и фон", 1),
-            SettingsSectionAnchor("cloud", "Облако", 2),
-            SettingsSectionAnchor("ai", "ИИ и ключи", 3),
-            SettingsSectionAnchor("models", "Офлайн", 4),
-            SettingsSectionAnchor("styles", "Стили", 5),
-            SettingsSectionAnchor("dict", "Словарь", 6),
-            SettingsSectionAnchor("input", "Ввод", 7),
-            SettingsSectionAnchor("integrations", "Интеграции", 8),
-            SettingsSectionAnchor("security", "Биометрия", 9),
-            SettingsSectionAnchor("language", "Язык и TTS", 10)
+            SettingsSectionAnchor("theme", "Тема и фон", 2, Icons.Default.Palette),
+            SettingsSectionAnchor("cloud", "Облако", 3, Icons.Default.CloudSync),
+            SettingsSectionAnchor("ai", "ИИ и ключи", 4, Icons.Default.Key),
+            SettingsSectionAnchor("models", "Офлайн", 5, Icons.Default.Memory),
+            SettingsSectionAnchor("styles", "Стили", 6, Icons.Default.AutoAwesome),
+            SettingsSectionAnchor("input", "Ввод", 7, Icons.Default.Keyboard),
+            SettingsSectionAnchor("integrations", "Интеграции", 8, Icons.Default.Sync),
+            SettingsSectionAnchor("security", "Биометрия", 9, Icons.Default.Fingerprint),
+            SettingsSectionAnchor("language", "Язык и TTS", 10, Icons.Default.Tune)
         )
     }
     val activeSectionIndex by remember {
@@ -212,7 +225,7 @@ fun SettingsScreen(
     }
 
     Column(modifier = Modifier.fillMaxSize()) {
-        // Pinned Settings Top Header ("Настройки" + "в.верх") & Quick Section Anchors
+        // Pinned Settings Top Header ("Настройки" + "в.верх")
         Surface(
             color = if (liquidGlassActive) {
                 MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.86f)
@@ -221,79 +234,51 @@ fun SettingsScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = strings.settingsTitle,
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "Coagh-n-Noir · быстрая навигация",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = MaterialTheme.colorScheme.primaryContainer.copy(
-                            alpha = if (liquidGlassActive) 0.84f else 1f
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-                        onClick = scrollToTop,
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("settings_header_scroll_top")
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.ArrowUpward,
-                                contentDescription = "Вверх страницы",
-                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Text(
-                                text = "в.верх",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                        }
-                    }
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = strings.settingsTitle,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Text(
+                        text = "Cough-n-Noir · быстрая навигация",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary
+                    )
                 }
-
-                Row(
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(
+                        alpha = if (liquidGlassActive) 0.84f else 1f
+                    ),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
+                    onClick = scrollToTop,
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        .heightIn(min = 48.dp)
+                        .testTag("settings_header_scroll_top")
                 ) {
-                    sectionAnchors.forEach { anchor ->
-                        val selected = activeSectionIndex == anchor.itemIndex
-                        FilterChip(
-                            selected = selected,
-                            onClick = {
-                                coroutineScope.launch {
-                                    listState.animateScrollToItem(anchor.itemIndex)
-                                }
-                            },
-                            label = { Text(anchor.label) },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("settings_link_${anchor.id}")
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.ArrowUpward,
+                            contentDescription = "Вверх страницы",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "в.верх",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                     }
                 }
@@ -310,11 +295,25 @@ fun SettingsScreen(
             contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-        // 0. Jemma Header Banner
+        // 0. Jemma Header Banner: "Понравилось? Перешли другу!" + Share APK
         item {
-            JemmaSettingsHeroBanner(
-                variant = settings.selectedGemmaBanner,
-                onSelectVariant = { viewModel.setSelectedGemmaBanner(it) }
+            JemmaShareSettingsHeroBanner(
+                onShareApk = { shareInstalledApk(context) }
+            )
+        }
+
+        // 1. Quick Navigation Tiles (below Jemma Banner, all sections visible at once)
+        item {
+            SettingsQuickNavTilesGrid(
+                anchors = sectionAnchors,
+                activeSectionIndex = activeSectionIndex,
+                liquidGlassActive = liquidGlassActive,
+                onOpenModelsCatalog = onOpenModelsCatalog,
+                onSelectAnchor = { anchor ->
+                    coroutineScope.launch {
+                        listState.animateScrollToItem(anchor.itemIndex)
+                    }
+                }
             )
         }
 
@@ -583,8 +582,27 @@ fun SettingsScreen(
                     }
                 }
                 if (settings.sttProvider.isCloud) {
-                    OutlinedButton(onClick = { editingStt = settings.sttProvider }) {
-                        Text("Настроить ключ и URL для ${settings.sttProvider.id}")
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = { editingStt = settings.sttProvider },
+                            modifier = Modifier.heightIn(min = 48.dp)
+                        ) {
+                            Text("Настроить ключ и URL для ${settings.sttProvider.id}")
+                        }
+                        providerKeyPortal(settings.sttProvider.id)?.let { portal ->
+                            GetKeyLinkButton(
+                                label = "получить ключ",
+                                contentDesc = "Получить ключ для ${portal.serviceName}",
+                                modifier = Modifier.testTag("get_stt_key_link"),
+                                onClick = {
+                                    runCatching { uriHandler.openUri(portal.url) }
+                                        .onFailure { viewModel.postToast("Не удалось открыть ${portal.url}") }
+                                }
+                            )
+                        }
                     }
                 }
 
@@ -598,11 +616,47 @@ fun SettingsScreen(
                         )
                     }
                 }
-                OutlinedButton(
-                    onClick = { editingLlm = settings.primaryLlm },
-                    modifier = Modifier.testTag("configure_llm_button")
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Text("Модель, ключи и проверка (${settings.primaryLlm.displayName})")
+                    OutlinedButton(
+                        onClick = { editingLlm = settings.primaryLlm },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("configure_llm_button")
+                    ) {
+                        Text("Модель, ключи и проверка (${settings.primaryLlm.displayName})")
+                    }
+                    providerKeyPortal(settings.primaryLlm.id)?.let { portal ->
+                        GetKeyLinkButton(
+                            label = "получить ключ",
+                            contentDesc = "Получить ключ для ${portal.serviceName}",
+                            modifier = Modifier.testTag("get_llm_key_link"),
+                            onClick = {
+                                runCatching { uriHandler.openUri(portal.url) }
+                                    .onFailure { viewModel.postToast("Не удалось открыть ${portal.url}") }
+                            }
+                        )
+                    }
+                }
+
+                Text("Ссылки на получение ключей для голосовых и ИИ-моделей:", style = MaterialTheme.typography.labelMedium)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    voiceAndAiKeyPortals.forEach { portal ->
+                        GetKeyLinkButton(
+                            label = "${portal.serviceName} · получить ключ",
+                            contentDesc = "Получить ключ на ${portal.serviceName}",
+                            modifier = Modifier.testTag("get_key_link_${portal.providerId}"),
+                            onClick = {
+                                runCatching { uriHandler.openUri(portal.url) }
+                                    .onFailure { viewModel.postToast("Не удалось открыть ${portal.url}") }
+                            }
+                        )
+                    }
                 }
 
                 Text("Разрешённый резервный провайдер:", style = MaterialTheme.typography.labelMedium)
@@ -641,6 +695,43 @@ fun SettingsScreen(
                 onScrollToTop = scrollToTop,
                 liquidGlassActive = liquidGlassActive
             ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)),
+                    onClick = onOpenModelsCatalog,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("open_models_catalog_btn")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Каталог оффлайн-моделей (STT · LLM · TTS)",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = "Что скачать, прямые ссылки и рекомендации под RAM/CPU",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Default.NorthEast,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+
                 val hw = viewModel.hardwareProfile
                 Text(
                     "Устройство: ${hw.abi} · ОЗУ ${hw.availableRamMb}/${hw.totalRamMb} МБ · Ядра: ${hw.cpuCores}",
@@ -720,48 +811,7 @@ fun SettingsScreen(
             }
         }
 
-        // 6. Custom Dictionary
-        item {
-            SettingsCard(
-                title = strings.dictionarySection,
-                icon = Icons.Default.Tune,
-                sectionId = "dict",
-                onScrollToTop = scrollToTop,
-                liquidGlassActive = liquidGlassActive
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = newDictTerm,
-                        onValueChange = { newDictTerm = it },
-                        label = { Text("Термин / проект / команда") },
-                        modifier = Modifier.weight(1.2f)
-                    )
-                    OutlinedTextField(
-                        value = newDictHint,
-                        onValueChange = { newDictHint = it },
-                        label = { Text("Подсказка") },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Button(onClick = {
-                    if (newDictTerm.isNotBlank()) {
-                        viewModel.addDictionaryTerm(newDictTerm, newDictHint, "Tech")
-                        newDictTerm = ""
-                        newDictHint = ""
-                    }
-                }) { Text("Добавить в словарь") }
-                dictionary.forEach { d ->
-                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${d.term} ${if (d.phoneticHint.isNotBlank()) "(${d.phoneticHint})" else ""}", modifier = Modifier.weight(1f))
-                        IconButton(onClick = { viewModel.deleteDictionaryTerm(d.id) }) {
-                            Icon(Icons.Default.Delete, contentDescription = "Удалить термин")
-                        }
-                    }
-                }
-            }
-        }
-
-        // 7. System Voice Input, Floating Button & Keyboard
+        // 6. System Voice Input, Floating Button & Keyboard
         item {
             SettingsCard(
                 title = strings.systemInputSection,
@@ -771,7 +821,7 @@ fun SettingsScreen(
                 liquidGlassActive = liquidGlassActive
             ) {
                 Text(
-                    "Coagh-n-Noir. Vnutryanka edition поддерживает плавающую кнопку поверх приложений (AccessibilityService), голосовую клавиатуру (InputMethodService), контекстное меню ACTION_PROCESS_TEXT, плитку быстрых настроек и виджет.",
+                    "Cough-n-Noir. Vnutryanka edition поддерживает плавающую кнопку поверх приложений (AccessibilityService), голосовую клавиатуру (InputMethodService), контекстное меню ACTION_PROCESS_TEXT, плитку быстрых настроек и виджет.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -804,7 +854,7 @@ fun SettingsScreen(
                     ) { Text(if (accessibilityEnabled) "Настройки спец. возможностей" else "Включить плавающую кнопку") }
                     OutlinedButton(onClick = {
                         context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }) { Text("Клавиатура Coagh-n-Noir") }
+                    }) { Text("Клавиатура Cough-n-Noir") }
                     OutlinedButton(onClick = {
                         val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
                         imm.showInputMethodPicker()
@@ -981,6 +1031,19 @@ fun SettingsScreen(
                         )
                     }
                 }
+                if (settings.ttsProvider == TtsProviderKind.GOOGLE_CLOUD_TTS) {
+                    providerKeyPortal(settings.ttsProvider.id)?.let { portal ->
+                        GetKeyLinkButton(
+                            label = "${portal.serviceName} TTS · получить ключ",
+                            contentDesc = "Получить ключ Google Cloud TTS",
+                            modifier = Modifier.testTag("get_tts_key_link"),
+                            onClick = {
+                                runCatching { uriHandler.openUri(portal.url) }
+                                    .onFailure { viewModel.postToast("Не удалось открыть ${portal.url}") }
+                            }
+                        )
+                    }
+                }
                 Slider(
                     value = settings.ttsSpeechRate,
                     onValueChange = { viewModel.setTtsConfig(settings.ttsProvider, it, settings.ttsVoiceName) },
@@ -1128,59 +1191,62 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun JemmaSettingsHeroBanner(
-    variant: GemmaBannerVariant,
-    onSelectVariant: (GemmaBannerVariant) -> Unit
+private fun JemmaShareSettingsHeroBanner(
+    onShareApk: () -> Unit
 ) {
-    val bannerRes = when (variant) {
-        GemmaBannerVariant.HUD -> R.drawable.banner_jemma_hud
-        GemmaBannerVariant.NOIR -> R.drawable.banner_jemma_noir
-    }
     Card(
         shape = RoundedCornerShape(24.dp),
-        border = BorderStroke(1.dp, Color(0x4D38BDF8)),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF0A1220)),
+        border = BorderStroke(1.dp, Color(0x5538BDF8)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF070D19)),
         modifier = Modifier
             .fillMaxWidth()
-            .height(168.dp)
+            .height(176.dp)
             .testTag("settings_jemma_hero_banner")
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             Image(
-                painter = painterResource(id = bannerRes),
-                contentDescription = "Джемма — Coagh-n-Noir",
+                painter = painterResource(id = R.drawable.banner_jemma_share),
+                contentDescription = "Джемма — Понравилось? Перешли другу!",
                 contentScale = ContentScale.Crop,
+                alignment = Alignment.CenterStart,
                 modifier = Modifier.fillMaxSize()
             )
+            // Atmospheric gradient spreading across the banner to the right
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(
                         Brush.horizontalGradient(
                             0.0f to Color.Transparent,
-                            0.42f to Color(0x33070D19),
-                            1.0f to Color(0xDC060B15)
+                            0.28f to Color(0x22070D19),
+                            0.50f to Color(0xCC070D19),
+                            1.0f to Color(0xF6060B15)
                         )
                     )
             )
             Column(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .fillMaxWidth(0.58f)
-                    .padding(14.dp),
+                    .fillMaxWidth(0.66f)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.End,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.Center
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = Color(0xCC0F172A),
+                    border = BorderStroke(1.dp, Color(0x6638BDF8)),
+                    modifier = Modifier.padding(bottom = 4.dp)
                 ) {
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text(
-                            text = "Coagh-n-Noir",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = Color(0xFFF8FAFC)
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_vnutryanka_seal),
+                            contentDescription = "Внутрянка WorkShop",
+                            modifier = Modifier.size(14.dp)
                         )
                         Text(
                             text = "Vnutryanka edition",
@@ -1188,35 +1254,229 @@ private fun JemmaSettingsHeroBanner(
                             color = Color(0xFF38BDF8)
                         )
                     }
-                    Surface(
-                        shape = CircleShape,
-                        color = Color(0xAA0C1424),
-                        border = BorderStroke(1.dp, Color(0x5538BDF8)),
-                        modifier = Modifier.size(34.dp)
+                }
+                Text(
+                    text = "Понравилось?\nПерешли другу!",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color(0xFFF8FAFC),
+                    textAlign = TextAlign.End
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = Color(0xFF0284C7),
+                    border = BorderStroke(1.dp, Color(0xFF7DD3FC)),
+                    onClick = onShareApk,
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("settings_share_apk_button")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.ic_vnutryanka_seal),
-                            contentDescription = "Внутрянка",
-                            modifier = Modifier.padding(2.dp)
+                        Icon(
+                            imageVector = Icons.Default.Share,
+                            contentDescription = "Поделиться",
+                            tint = Color.White,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Column(horizontalAlignment = Alignment.Start) {
+                            Text(
+                                text = "Поделиться как...",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color(0xFFE0F2FE)
+                            )
+                            Text(
+                                text = "готовым APK актуальной версии",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = Color.White
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun shareInstalledApk(context: Context) {
+    try {
+        val appInfo = context.applicationInfo
+        val sourceApk = File(appInfo.sourceDir)
+        if (!sourceApk.exists()) {
+            Toast.makeText(context, "APK не найден на устройстве", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val cacheFolder = File(context.cacheDir, "shared_apk")
+        if (!cacheFolder.exists()) {
+            cacheFolder.mkdirs()
+        }
+        val targetApk = File(cacheFolder, "Cough-n-Noir.apk")
+        sourceApk.copyTo(targetApk, overwrite = true)
+        val apkUri = FileProvider.getUriForFile(
+            context,
+            "${context.packageName}.fileprovider",
+            targetApk
+        )
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "application/vnd.android.package-archive"
+            putExtra(Intent.EXTRA_STREAM, apkUri)
+            putExtra(Intent.EXTRA_SUBJECT, "Cough-n-Noir. Vnutryanka edition (APK)")
+            putExtra(Intent.EXTRA_TEXT, "Держи актуальный готовый APK приложения Cough-n-Noir (Vnutryanka edition)!")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(shareIntent, "Поделиться как... готовым APK").apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(chooser)
+    } catch (e: Exception) {
+        Toast.makeText(
+            context,
+            "Не удалось отправить APK: ${e.localizedMessage ?: e.message}",
+            Toast.LENGTH_LONG
+        ).show()
+    }
+}
+
+@Composable
+private fun SettingsQuickNavTilesGrid(
+    anchors: List<SettingsSectionAnchor>,
+    activeSectionIndex: Int,
+    liquidGlassActive: Boolean,
+    onOpenModelsCatalog: () -> Unit = {},
+    onSelectAnchor: (SettingsSectionAnchor) -> Unit
+) {
+    StudioCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_quick_nav_tiles")
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp)
+        ) {
+            val columns = if (maxWidth >= 560.dp) 5 else 2
+            val rows = anchors.chunked(columns)
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Разделы настроек",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f),
+                            onClick = onOpenModelsCatalog,
+                            modifier = Modifier.testTag("quick_nav_models_catalog")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Text(
+                                    text = "Каталог моделей",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Icon(
+                                    Icons.Default.NorthEast,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(12.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                        Text(
+                            text = "${anchors.size} разделов",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    GemmaBannerVariant.entries.forEach { item ->
-                        val selected = item == variant
-                        Surface(
-                            shape = RoundedCornerShape(50),
-                            color = if (selected) Color(0xCC0EA5E9) else Color(0x99111C30),
-                            border = BorderStroke(1.dp, if (selected) Color(0xFF7DD3FC) else Color(0x44475569)),
-                            onClick = { onSelectVariant(item) },
-                            modifier = Modifier.clip(RoundedCornerShape(50))
-                        ) {
-                            Text(
-                                text = if (item == GemmaBannerVariant.HUD) "HUD" else "Noir",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                            )
+                rows.forEach { rowAnchors ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        rowAnchors.forEach { anchor ->
+                            val selected = activeSectionIndex == anchor.itemIndex
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = when {
+                                    selected -> MaterialTheme.colorScheme.primaryContainer.copy(
+                                        alpha = if (liquidGlassActive) 0.88f else 1f
+                                    )
+                                    liquidGlassActive -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.68f)
+                                    else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                border = BorderStroke(
+                                    width = if (selected) 1.5.dp else 1.dp,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)
+                                    }
+                                ),
+                                onClick = { onSelectAnchor(anchor) },
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("settings_link_${anchor.id}")
+                            ) {
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 10.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = anchor.icon,
+                                        contentDescription = null,
+                                        tint = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.primary
+                                        },
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        text = anchor.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = if (selected) {
+                                            MaterialTheme.colorScheme.onPrimaryContainer
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurface
+                                        },
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                        repeat(columns - rowAnchors.size) {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
                     }
                 }
@@ -1228,7 +1488,8 @@ private fun JemmaSettingsHeroBanner(
 private data class SettingsSectionAnchor(
     val id: String,
     val label: String,
-    val itemIndex: Int
+    val itemIndex: Int,
+    val icon: ImageVector
 )
 
 @Composable
@@ -1273,6 +1534,41 @@ private fun SettingsCard(
                 }
             }
             content()
+        }
+    }
+}
+
+@Composable
+private fun GetKeyLinkButton(
+    label: String,
+    contentDesc: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)),
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+            Icon(
+                imageVector = Icons.Default.NorthEast,
+                contentDescription = contentDesc,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp)
+            )
         }
     }
 }

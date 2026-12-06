@@ -276,7 +276,7 @@ class FloatingVoiceAccessibilityService : AccessibilityService() {
             orientation = LinearLayout.VERTICAL
         }
         val titleView = TextView(this).apply {
-            text = "Coagh-n-Noir · Vnutryanka edition"
+            text = "Cough-n-Noir · Vnutryanka edition"
             setTextColor(Color.parseColor("#F8FAFC"))
             textSize = 14f
             typeface = Typeface.DEFAULT_BOLD
@@ -310,9 +310,9 @@ class FloatingVoiceAccessibilityService : AccessibilityService() {
             selectedStyleIndex = (selectedStyleIndex + 1) % BuiltInStyles.all.size
             panelStyleBtn?.text = BuiltInStyles.all[selectedStyleIndex].name.take(14)
         }
-        panelTranslateBtn = chipButton(if (translateEnabled) "TR: ON" else "TR: OFF") {
+        panelTranslateBtn = chipButton(if (translateEnabled) "Перевод: ВКЛ" else "Перевод: ВЫКЛ") {
             translateEnabled = !translateEnabled
-            panelTranslateBtn?.text = if (translateEnabled) "TR: ON" else "TR: OFF"
+            panelTranslateBtn?.text = if (translateEnabled) "Перевод: ВКЛ" else "Перевод: ВЫКЛ"
         }
         val aiEditBtn = chipButton("ИИ-правка") {
             rewriteFocusedFieldText()
@@ -409,7 +409,7 @@ class FloatingVoiceAccessibilityService : AccessibilityService() {
                         modelUsed = "floating_mic",
                         providerId = "floating_mic"
                     )
-                    Toast.makeText(this@FloatingVoiceAccessibilityService, "Сохранено в Coagh-n-Noir", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@FloatingVoiceAccessibilityService, "Сохранено в Cough-n-Noir", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -494,7 +494,7 @@ class FloatingVoiceAccessibilityService : AccessibilityService() {
         val hasMic = ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
         if (!hasMic) {
-            panelStatusText?.text = "Нет разрешения RECORD_AUDIO — открываю Coagh-n-Noir"
+            panelStatusText?.text = "Нет разрешения RECORD_AUDIO — открываю Cough-n-Noir"
             val intent = Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             startActivity(intent)
             return
@@ -671,7 +671,7 @@ class FloatingVoiceAccessibilityService : AccessibilityService() {
 
     private fun copyToClipboard(text: String, showToast: Boolean = true) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-        cm.setPrimaryClip(ClipData.newPlainText("Coagh-n-Noir", text))
+        cm.setPrimaryClip(ClipData.newPlainText("Cough-n-Noir", text))
         if (showToast) {
             Toast.makeText(this, "Скопировано в буфер обмена", Toast.LENGTH_SHORT).show()
         }

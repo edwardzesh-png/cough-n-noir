@@ -177,7 +177,7 @@ class NotesDataAccessLayerTest {
         try {
             // Create note locally on Device A offline cache
             val noteId = repoA.createNoteFromDictation(
-                rawTranscript = "Голосовая идея для Coagh-n-Noir",
+                rawTranscript = "Голосовая идея для Cough-n-Noir",
                 processedText = "Чистый текст для облачного бэкапа",
                 audioFilePath = null,
                 durationMs = 4200L,

@@ -124,7 +124,7 @@ class AppLockManager(
 
     fun authenticateWithBiometric(
         activity: FragmentActivity,
-        title: String = "Coagh-n-Noir защищён",
+        title: String = "Cough-n-Noir защищён",
         subtitle: String = "Подтвердите вход отпечатком пальца или лицом",
         negativeButtonText: String = "Ввести ПИН-код",
         onSuccess: () -> Unit,

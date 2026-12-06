@@ -1,14 +1,14 @@
 <resources>
-    <string name="app_name">Coagh-n-Noir</string>
-    <string name="quick_dictation_label">Coagh-n-Noir Dictate</string>
-    <string name="ime_name">Coagh-n-Noir Voice Keyboard</string>
-    <string name="ime_subtype_multilingual">Coagh-n-Noir Multilingual</string>
-    <string name="tile_dictate_label">Coagh-n-Noir Rec</string>
-    <string name="widget_name">Coagh-n-Noir Studio</string>
-    <string name="widget_record_cd">Start Coagh-n-Noir recording</string>
+    <string name="app_name">Cough-n-Noir</string>
+    <string name="quick_dictation_label">Cough-n-Noir Dictate</string>
+    <string name="ime_name">Cough-n-Noir Voice Keyboard</string>
+    <string name="ime_subtype_multilingual">Cough-n-Noir Multilingual</string>
+    <string name="tile_dictate_label">Cough-n-Noir Rec</string>
+    <string name="widget_name">Cough-n-Noir Studio</string>
+    <string name="widget_record_cd">Start Cough-n-Noir recording</string>
     <string name="widget_subtitle_text">Vnutryanka edition · voice &amp; AI</string>
     <string name="widget_dictate_action">Dictate</string>
-    <string name="accessibility_service_label">Coagh-n-Noir Floating Mic</string>
+    <string name="accessibility_service_label">Cough-n-Noir Floating Mic</string>
     <string name="accessibility_service_desc">Shows a floating microphone button over apps to dictate and insert structured text into active text fields (excluding password fields).</string>
     <string name="recording_channel_name">Voice Recording</string>
     <string name="recording_channel_desc">Active background microphone capture notification</string>

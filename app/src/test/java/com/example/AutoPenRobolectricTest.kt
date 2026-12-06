@@ -53,11 +53,20 @@ class AutoPenRobolectricTest {
     @Test
     fun `app name multilingual strings and floating accessibility service resolve cleanly`() {
         val context = ApplicationProvider.getApplicationContext<Context>()
-        assertEquals("Coagh-n-Noir", context.getString(R.string.app_name))
-        assertEquals("Студия", AppStringsProvider.forLanguage(UiLanguage.RU).navStudio)
+        assertEquals("Cough-n-Noir", context.getString(R.string.app_name))
+        assertEquals("Нататкі", AppStringsProvider.forLanguage(UiLanguage.BE).navLibrary)
+        assertEquals("Нотатки", AppStringsProvider.forLanguage(UiLanguage.UK).navLibrary)
         assertEquals("Studio", AppStringsProvider.forLanguage(UiLanguage.EN).navStudio)
         assertEquals("Biblioteka", AppStringsProvider.forLanguage(UiLanguage.PL).navLibrary)
-        assertEquals("Нотатки", AppStringsProvider.forLanguage(UiLanguage.UK).navLibrary)
+        assertEquals("Студия", AppStringsProvider.forLanguage(UiLanguage.RU).navStudio)
+        assertEquals(
+            listOf("System", "Беларуская", "Украiнская", "English", "Polski", "Русский"),
+            UiLanguage.entries.map { it.displayName }
+        )
+        assertEquals(
+            listOf("AUTO", "BE", "UK", "EN", "PL", "RU"),
+            com.example.core.SpeechLanguage.entries.map { it.shortCode }
+        )
 
         // Verify all new banner, backdrop, and Vnutryanka seal drawables resolve cleanly
         assertNotNull(context.getDrawable(R.drawable.banner_jemma_hud))
@@ -165,7 +174,7 @@ class AutoPenRobolectricTest {
     }
 
     @Test
-    fun `lock screen renders Coagh-n-Noir branding biometric action and verifies 4-digit PIN entry`() {
+    fun `lock screen renders Cough-n-Noir branding biometric action and verifies 4-digit PIN entry`() {
         var verifiedPin = ""
         var biometricClicked = false
         composeRule.setContent {
@@ -184,7 +193,7 @@ class AutoPenRobolectricTest {
             }
         }
 
-        composeRule.onNodeWithText("Coagh-n-Noir защищён").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Cough-n-Noir защищён").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Стандартный ПИН-код: 1111").performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithTag("lock_biometric_action").performScrollTo().performClick()
         assertTrue(biometricClicked)
@@ -192,21 +201,25 @@ class AutoPenRobolectricTest {
             composeRule.onNodeWithTag("pin_key_1").performScrollTo().performClick()
         }
         assertEquals("1111", verifiedPin)
+        composeRule.onNodeWithText("Идея и концепция: Ирвин Эрвестский").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Внутрянка WorkShop est. 2026").performScrollTo().assertIsDisplayed()
     }
 
     @Test
-    fun `auth screen renders Coagh-n-Noir branding and Google Sign-In button`() {
+    fun `auth screen renders Cough-n-Noir branding and Google Sign-In button`() {
         composeRule.setContent {
             AutoPenTheme {
-                com.example.ui.screens.CoaghNoirAuthScreen(
+                com.example.ui.screens.CoughNoirAuthScreen(
                     autoSigningIn = false,
                     onAuthSuccess = {}
                 )
             }
         }
 
-        composeRule.onNodeWithText("Coagh-n-Noir").assertIsDisplayed()
+        composeRule.onNodeWithText("Cough-n-Noir").assertIsDisplayed()
         composeRule.onNodeWithTag("google_sign_in_button").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Идея и концепция: Ирвин Эрвестский").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithText("Внутрянка WorkShop est. 2026").performScrollTo().assertIsDisplayed()
     }
 
     @Test
@@ -225,17 +238,69 @@ class AutoPenRobolectricTest {
         }
 
         composeRule.onNodeWithTag("settings_header_scroll_top").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_jemma_hero_banner").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_share_apk_button").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_quick_nav_tiles").assertIsDisplayed()
+        composeRule.onNodeWithTag("quick_nav_models_catalog").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_link_dict").assertDoesNotExist()
+
+        // Verify quick nav tiles are displayed
         composeRule.onNodeWithTag("settings_link_theme").assertIsDisplayed()
         composeRule.onNodeWithTag("settings_link_cloud").assertIsDisplayed()
-        composeRule.onNodeWithTag("settings_link_language").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_link_ai").assertIsDisplayed()
+        composeRule.onNodeWithTag("settings_link_models").assertIsDisplayed()
+
+        // Jump to models section and verify open catalog button
+        composeRule.onNodeWithTag("settings_link_models").performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_lazy_column").performScrollToNode(hasTestTag("open_models_catalog_btn"))
+        composeRule.onNodeWithTag("open_models_catalog_btn").assertIsDisplayed()
 
         // Jump to bottom Language section, confirm its section "в.верх" button works
-        composeRule.onNodeWithTag("settings_link_language").performClick()
-        composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_lazy_column").performScrollToNode(hasTestTag("settings_top_btn_language"))
         composeRule.onNodeWithTag("settings_top_btn_language").assertIsDisplayed()
         composeRule.onNodeWithTag("settings_top_btn_language").performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag("settings_lazy_column").performScrollToNode(hasTestTag("settings_jemma_hero_banner"))
         composeRule.onNodeWithTag("settings_jemma_hero_banner").assertIsDisplayed()
+    }
+
+    @Test
+    fun `models catalog screen renders hardware profile specs download links and category filters`() {
+        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
+        val vm = com.example.ui.AutoPenViewModel(app)
+        val strings = AppStringsProvider.forLanguage(UiLanguage.RU)
+        var backClicked = false
+
+        composeRule.setContent {
+            AutoPenTheme {
+                com.example.ui.screens.ModelsCatalogScreen(
+                    viewModel = vm,
+                    strings = strings,
+                    onBack = { backClicked = true }
+                )
+            }
+        }
+
+        composeRule.onNodeWithTag("models_catalog_list").assertIsDisplayed()
+        composeRule.onNodeWithTag("hardware_profile_card").assertIsDisplayed()
+        composeRule.onNodeWithTag("catalog_import_btn").assertIsDisplayed()
+        composeRule.onNodeWithTag("models_cat_stt").assertIsDisplayed()
+        composeRule.onNodeWithTag("models_cat_llm").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("models_catalog_list").performScrollToNode(hasTestTag("model_card_whisper_base"))
+        composeRule.onNodeWithTag("model_card_whisper_base").assertIsDisplayed()
+        composeRule.onNodeWithTag("download_btn_whisper_base").assertIsDisplayed()
+        composeRule.onNodeWithTag("copy_link_whisper_base").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("models_catalog_list").performScrollToNode(hasTestTag("model_card_qwen25_15b_q4km"))
+        composeRule.onNodeWithTag("model_card_qwen25_15b_q4km").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("models_catalog_list").performScrollToNode(hasTestTag("termux_guide_card"))
+        composeRule.onNodeWithTag("termux_guide_card").assertIsDisplayed()
+
+        composeRule.onNodeWithTag("models_catalog_back_button").performClick()
+        assertTrue(backClicked)
     }
 
     @Test

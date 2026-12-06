@@ -113,7 +113,7 @@ class AutoPenUnitTest {
 
         val keySpec = engine.importKeyBase64(artifacts.derivedKeyBase64)
         val noteId = "note-uuid-1234"
-        val secretJson = "{\"title\":\"Coagh-n-Noir\",\"body\":\"Секретная заметка\"}"
+        val secretJson = "{\"title\":\"Cough-n-Noir\",\"body\":\"Секретная заметка\"}"
         val cipher = engine.encryptString(
             plaintext = secretJson,
             key = keySpec,
