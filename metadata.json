@@ -1,0 +1,6 @@
+{
+  "name": "Coagh-n-Noir",
+  "description": "Coagh-n-Noir. Vnutryanka edition — интеллектуальное Android-приложение для голосового ввода, плавающей диктовки поверх приложений, структурирования речи, редактирования заметок, перевода и системной голосовой клавиатуры.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

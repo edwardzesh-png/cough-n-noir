@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Coagh-n-Noir</string>
+    <string name="quick_dictation_label">Dyktowanie Coagh-n-Noir</string>
+    <string name="ime_name">Klawiatura Coagh-n-Noir</string>
+    <string name="ime_subtype_multilingual">Coagh-n-Noir Wielojęzyczny głos</string>
+    <string name="tile_dictate_label">Nagraj Coagh-n-Noir</string>
+    <string name="widget_name">Studio Coagh-n-Noir</string>
+    <string name="widget_record_cd">Rozpocznij nagrywanie w Coagh-n-Noir</string>
+    <string name="widget_subtitle_text">Vnutryanka edition · głos i AI</string>
+    <string name="widget_dictate_action">Dyktuj</string>
+    <string name="accessibility_service_label">Pływający mikrofon Coagh-n-Noir</string>
+    <string name="accessibility_service_desc">Wyświetla pływający przycisk mikrofonu nad aplikacjami do dyktowania i wstawiania tekstu do aktywnych pól (z wyłączeniem haseł).</string>
+    <string name="recording_channel_name">Nagrywanie głosu</string>
+    <string name="recording_channel_desc">Powiadomienie o aktywnym nagrywaniu z mikrofonu w tle</string>
+    <string name="sync_channel_name">Integracje i MCP</string>
+    <string name="sync_channel_desc">Status lokalnego serwera MCP i kolejki synchronizacji</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_library">Biblioteka</string>
+    <string name="nav_assistant">Asystent</string>
+    <string name="nav_settings">Ustawienia</string>
+</resources>

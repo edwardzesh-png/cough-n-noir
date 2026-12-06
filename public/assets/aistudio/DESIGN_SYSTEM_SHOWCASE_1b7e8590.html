@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Design System 2.0 — Варианты дизайна, цветовые схемы и перенос в AI Studio</title>
+  <style>
+    :root {
+      --primary: #34D399;
+      --on-primary: #06281E;
+      --primary-container: #123B31;
+      --on-primary-container: #A7F3D0;
+      --secondary: #38BDF8;
+      --secondary-container: #172D3D;
+      --on-secondary-container: #BAE6FD;
+      --tertiary: #A78BFA;
+      --bg: #0F1218;
+      --on-bg: #F1F5F9;
+      --surface: #161A22;
+      --on-surface: #F1F5F9;
+      --surface-variant: #202633;
+      --on-surface-variant: #94A3B8;
+      --outline: #334155;
+      --card-radius: 18px;
+      --chip-radius: 12px;
+      --border-width: 1px;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+      --font-display: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--on-bg);
+      font-family: var(--font-body);
+      line-height: 1.5;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    h1, h2, h3, h4 { font-family: var(--font-display); margin: 0; letter-spacing: -0.02em; }
+    code, pre { font-family: var(--font-mono); }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 24px 20px 64px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: var(--border-width) solid var(--outline);
+    }
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: var(--chip-radius);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn {
+      appearance: none;
+      border: var(--border-width) solid var(--outline);
+      background: var(--surface-variant);
+      color: var(--on-surface);
+      padding: 10px 14px;
+      min-height: 44px;
+      border-radius: var(--chip-radius);
+      font-family: var(--font-body);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .btn.active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .section { margin-top: 32px; }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-sub { color: var(--on-surface-variant); font-size: 14px; margin-top: 4px; }
+
+    .card {
+      background: var(--surface);
+      color: var(--on-surface);
+      border: var(--border-width) solid var(--outline);
+      border-radius: var(--card-radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      transition: all 0.25s ease;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+    .palettes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+    .style-card { cursor: pointer; position: relative; }
+    .style-card.active { border: 2px solid var(--primary); }
+
+    .swatches { display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap; }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(128, 128, 128, 0.35);
+      position: relative;
+    }
+
+    .palette-card {
+      background: var(--surface);
+      border: var(--border-width) solid var(--outline);
+      border-radius: var(--chip-radius);
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .palette-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+    .palette-card.active { border: 2px solid var(--primary); background: var(--surface-variant); }
+
+    .chrome-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid var(--outline);
+    }
+    .chrome-top { position: absolute; inset: 0 0 50% 0; }
+    .chrome-bl { position: absolute; inset: 50% 50% 0 0; }
+    .chrome-br { position: absolute; inset: 50% 0 0 50%; }
+
+    /* Live Preview Shell (Scaffold: Rail >= 600px, BottomBar < 600px) */
+    .preview-shell {
+      border: var(--border-width) solid var(--outline);
+      border-radius: var(--card-radius);
+      overflow: hidden;
+      background: var(--bg);
+      box-shadow: var(--shadow);
+      display: flex;
+      min-height: 420px;
+    }
+    .preview-rail {
+      width: 84px;
+      background: var(--surface-variant);
+      border-right: var(--border-width) solid var(--outline);
+      padding: 14px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .rail-item {
+      width: 100%;
+      padding: 8px 4px;
+      border-radius: var(--chip-radius);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      cursor: pointer;
+    }
+    .rail-item.active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .preview-main { flex: 1; display: flex; flex-direction: column; }
+    .preview-topbar {
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: var(--border-width) solid var(--outline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .preview-body { padding: 18px; flex: 1; display: grid; gap: 12px; }
+    .bento-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+    .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .preview-bottom-bar {
+      display: none;
+      background: var(--surface);
+      border-top: var(--border-width) solid var(--outline);
+      padding: 8px 6px;
+      justify-content: space-around;
+    }
+    @media (max-width: 720px) {
+      .preview-rail { display: none; }
+      .preview-bottom-bar { display: flex; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .tile-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .token-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    .token-table th, .token-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--outline);
+      text-align: left;
+    }
+    .token-table th { color: var(--on-surface-variant); font-size: 12px; text-transform: uppercase; }
+
+    pre.code-block {
+      background: #0B0E14;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.55;
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--chip-radius);
+      background: var(--secondary-container);
+      color: var(--on-secondary-container);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .mono-small { font-family: var(--font-mono); font-size: 11.5px; color: var(--on-surface-variant); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="badge">Design Kit 2.0</span>
+        <div>
+          <h1 style="font-size: 18px;">Варианты дизайна и блок цветовых схем</h1>
+          <div class="mono-small">4 стиля × 2 режима × 16 палитр × Scaffold Navigation Shell</div>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn active" id="btn-dark" onclick="setNightMode('dark')">Тёмная</button>
+        <button class="btn" id="btn-light" onclick="setNightMode('light')">Светлая</button>
+        <button class="btn" id="btn-reset-palette" onclick="resetPaletteOverride()">Сбросить акцент к стилю</button>
+        <button class="btn" onclick="copyAiStudioPrompt()">Скопировать промпт для AI Studio</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. 4 DESIGN VARIANTS -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>1. Четыре визуальных направления (Design Variants)</h2>
+          <p class="section-sub">Каждое направление меняет не только палитру, но и геометрию (`cardCornerRadius`, `cardBorderWidth`, `cardElevation`, `Shapes`).</p>
+        </div>
+        <span class="pill" id="active-config-label">Obsidian Studio • Dark • Bento</span>
+      </div>
+
+      <div class="grid-4" id="theme-variants-grid"></div>
+    </section>
+
+    <!-- 2. INTERACTIVE LIVE SHELL PREVIEW -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>2. Интерактивный предпросмотр Scaffold-оболочки и макетов</h2>
+          <p class="section-sub">Адаптивная оболочка: <code>NavigationRail</code> при ширине ≥ 600dp и <code>NavigationBar</code> на компактных экранах (&lt; 600dp).</p>
+        </div>
+        <div class="controls">
+          <button class="btn active" id="layout-bento" onclick="setLayout('bento')">Bento Студия</button>
+          <button class="btn" id="layout-grid" onclick="setLayout('grid')">Поиск и Сетка</button>
+          <button class="btn" id="layout-tiles" onclick="setLayout('tiles')">Живые плитки</button>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <aside class="preview-rail">
+          <div class="badge" style="font-size:10px;">2.0 UX</div>
+          <div class="rail-item active">Студия</div>
+          <div class="rail-item">Джемма</div>
+          <div class="rail-item">Создать</div>
+          <div class="rail-item">Галерея</div>
+          <div class="rail-item">Промпты</div>
+          <div style="flex:1"></div>
+          <div class="rail-item">Профиль</div>
+          <div class="rail-item">Настр.</div>
+        </aside>
+
+        <div class="preview-main">
+          <div class="preview-topbar">
+            <div>
+              <div style="font-weight:700; font-family:var(--font-display);" id="preview-title">Obsidian Studio</div>
+              <div class="mono-small" id="preview-tokens-line">radius: 18dp • border: 1dp • elevation: 4dp</div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              <span class="badge" id="preview-palette-badge">Стиль по умолчанию</span>
+              <button class="btn" style="padding:8px 12px; min-height:36px;" onclick="copyCurrentCssTokens()">Копировать токены</button>
+            </div>
+          </div>
+
+          <div class="preview-body" id="preview-body"></div>
+
+          <nav class="preview-bottom-bar">
+            <div class="rail-item active">Студия</div>
+            <div class="rail-item">Джемма</div>
+            <div class="rail-item">Создать</div>
+            <div class="rail-item">Галерея</div>
+            <div class="rail-item">Промпты</div>
+          </nav>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 16 CHROME PALETTES -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>3. Блок цветовых схем (16 Split-Палитр Material 3)</h2>
+          <p class="section-sub">Нажмите на любую палитру, чтобы примерить её в светлом и мягком тёмном режиме (без смоляного #000000 фона) и увидеть HEX-токены.</p>
+        </div>
+      </div>
+
+      <div class="palettes-grid" id="palettes-grid"></div>
+
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <h3 id="selected-palette-title">Токены текущей схемы</h3>
+          <button class="btn" onclick="copyCurrentKotlinScheme()">Скопировать Kotlin ColorScheme</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="token-table" id="tokens-table"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TYPOGRAPHY & GEOMETRY -->
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <h2>4. Типографика и геометрические токены</h2>
+          <p class="section-sub">Трёхшрифтовая пара: Display (<code>Space Grotesk</code>) + Body (<code>Plus Jakarta Sans</code>) + Tech/Prompt Mono (<code>JetBrains Mono</code>).</p>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Шрифтовая иерархия</h3>
+          <p class="section-sub">Для Android-проектов шрифты скачиваются локально в <code>app/src/main/res/font/*.ttf</code> через <code>font-util install</code>.</p>
+          <ul style="margin:12px 0 0; padding-left:18px; font-size:14px;">
+            <li><strong>Display / Headline / TitleLarge:</strong> Space Grotesk (Bold / SemiBold, letterSpacing -0.5..0sp)</li>
+            <li><strong>TitleMedium / Body / Label:</strong> Plus Jakarta Sans (Normal / Medium / SemiBold)</li>
+            <li><strong>Prompt Tags, UID, Seed, API Logs:</strong> JetBrains Mono (12sp / 18sp line-height)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Инварианты доступности и Edge-to-Edge</h3>
+          <ul style="margin:8px 0 0; padding-left:18px; font-size:14px;">
+            <li>Минимальный размер зоны касания: <strong>48.dp × 48.dp</strong> (<code>heightIn(min = 48.dp)</code>)</li>
+            <li>Единый корневой <code>Scaffold</code> на весь граф навигации с <code>consumeWindowInsets(innerPadding)</code></li>
+            <li>Точка адаптивности <code>BoxWithConstraints</code>: <code>maxWidth &gt;= 600.dp</code> переводит нижний <code>NavigationBar</code> в левый <code>NavigationRail</code></li>
+            <li>Мягкие тёмные поверхности (#0F1218 / #202124 / #1E2422) вместо чистого #000000</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. AI STUDIO MODEL TRANSFER GUIDE -->
+    <section class="section" id="ai-studio-transfer-guide">
+      <div class="section-head">
+        <div>
+          <h2>5. Инструкция для модели в AI Studio: как перенести этот дизайн в другой проект</h2>
+          <p class="section-sub">Передайте этот файл в чат AI Studio или скопируйте готовый системный промпт ниже.</p>
+        </div>
+        <button class="btn active" onclick="copyAiStudioPrompt()">Скопировать готовый промпт</button>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:16px;">
+        <div class="card">
+          <h3>Алгоритм переноса на Android (Jetpack Compose)</h3>
+          <ol style="margin:10px 0 0; padding-left:18px; font-size:14px; line-height:1.65;">
+            <li><strong>Шрифты:</strong> прочитайте скилл <code>android-typography</code> и установите локально <code>Space Grotesk</code>, <code>Plus Jakarta Sans</code>, <code>JetBrains Mono</code> в <code>res/font/</code>.</li>
+            <li><strong>Палитры и токены:</strong> перенесите <code>Color.kt</code> (4 базовые темы Light/Dark), <code>ChromePalette.kt</code> (16 палитр) и <code>StudioStyleTokens</code> через <code>LocalStudioTokens</code> в <code>Theme.kt</code>.</li>
+            <li><strong>Менеджер состояния:</strong> создайте <code>ThemeManager</code> на <code>mutableStateOf</code> + <code>SharedPreferences</code> (хранит <code>ThemeStyle</code>, <code>HomeLayoutMode</code>, <code>NightModeOption</code>, <code>ChromePalette</code>, <code>usePaletteAccentOverride</code>) и инициализируйте его в <code>MainActivity.onCreate()</code> до <code>setContent</code>.</li>
+            <li><strong>Scaffold-оболочка:</strong> в корневом <code>NavGraph</code> используйте один внешний <code>Scaffold</code> с <code>BoxWithConstraints</code>: <code>NavigationBar</code> при <code>maxWidth &lt; 600.dp</code> и <code>NavigationRail</code> при <code>maxWidth &gt;= 600.dp</code> на <strong>всех</strong> маршрутах, с обязательным <code>Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)</code>.</li>
+            <li><strong>Переключатель тем:</strong> добавьте <code>ThemePickerDialog</code> с карточкой живого предпросмотра и тач-таргетами <code>&gt;= 48.dp</code>.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Алгоритм переноса на Web (React / Next.js / Tailwind)</h3>
+          <ol style="margin:10px 0 0; padding-left:18px; font-size:14px; line-height:1.65;">
+            <li><strong>CSS-переменные:</strong> вынесите токены <code>--primary</code>, <code>--on-primary</code>, <code>--primary-container</code>, <code>--bg</code>, <code>--surface</code>, <code>--surface-variant</code>, <code>--outline</code>, <code>--card-radius</code>, <code>--border-width</code> в <code>:root</code> и переключайте их через <code>data-theme</code> + <code>data-mode="light|dark"</code>.</li>
+            <li><strong>Layout Shell:</strong> постройте адаптивный AppShell (левый Sidebar/Rail от <code>md:768px</code>, фиксированный BottomNav на мобильных с <code>env(safe-area-inset-bottom)</code>).</li>
+            <li><strong>Три режима дашборда:</strong> реализуйте переключатель между Bento Grid, Searchable Catalog Grid и Compact Status Tiles.</li>
+            <li><strong>Хранение настроек:</strong> сохраняйте выбранный стиль, палитру и режим в <code>localStorage</code> с гидратацией без мерцания (inline script или theme provider).</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3>Готовый промпт для AI Studio (скопируйте и вставьте в новый проект)</h3>
+          <span class="mono-small" id="copy-status"></span>
+        </div>
+        <pre class="code-block" id="ai-studio-prompt-text"></pre>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const DESIGN_STYLES = [
+      {
+        id: "obsidian_neon",
+        title: "Obsidian Studio",
+        tag: "По умолчанию 2.0",
+        desc: "Тёмная премиальная креативная студия с неоново-изумрудным, циановым и фиолетовым акцентами.",
+        radius: 18, chipRadius: 12, border: 1, elevation: 4, recommendedMode: "dark", defaultPaletteId: "custom_accent",
+        light: { primary:"#047857", onPrimary:"#FFFFFF", primaryContainer:"#D1FAE5", onPrimaryContainer:"#064E3B", secondary:"#0284C7", secondaryContainer:"#E0F2FE", onSecondaryContainer:"#0C4A6E", tertiary:"#6D28D9", background:"#F3F6FA", onBackground:"#0F172A", surface:"#FFFFFF", onSurface:"#0F172A", surfaceVariant:"#E8EEF5", onSurfaceVariant:"#475569", outline:"#94A3B8" },
+        dark:  { primary:"#34D399", onPrimary:"#06281E", primaryContainer:"#123B31", onPrimaryContainer:"#A7F3D0", secondary:"#38BDF8", secondaryContainer:"#172D3D", onSecondaryContainer:"#BAE6FD", tertiary:"#A78BFA", background:"#0F1218", onBackground:"#F1F5F9", surface:"#161A22", onSurface:"#F1F5F9", surfaceVariant:"#202633", onSurfaceVariant:"#94A3B8", outline:"#334155" }
+      },
+      {
+        id: "minimalist",
+        title: "Paper Minimal",
+        tag: "Editorial",
+        desc: "Светлый скандинавско-швейцарский минимализм без лишних теней и мягкая графитовая ночь.",
+        radius: 12, chipRadius: 8, border: 1, elevation: 0, recommendedMode: "light", defaultPaletteId: "cool_steel",
+        light: { primary:"#0F172A", onPrimary:"#FFFFFF", primaryContainer:"#F1F5F9", onPrimaryContainer:"#0F172A", secondary:"#334155", secondaryContainer:"#E2E8F0", onSecondaryContainer:"#1E293B", tertiary:"#2563EB", background:"#FAFAFB", onBackground:"#0F172A", surface:"#FFFFFF", onSurface:"#0F172A", surfaceVariant:"#F2F5F9", onSurfaceVariant:"#475569", outline:"#CBD5E1" },
+        dark:  { primary:"#E2E8F0", onPrimary:"#1E2024", primaryContainer:"#2D3239", onPrimaryContainer:"#F1F5F9", secondary:"#94A3B8", secondaryContainer:"#333842", onSecondaryContainer:"#E2E8F0", tertiary:"#93C5FD", background:"#202124", onBackground:"#E8EAED", surface:"#292A2D", onSurface:"#E8EAED", surfaceVariant:"#35373B", onSurfaceVariant:"#9AA0A6", outline:"#5F6368" }
+      },
+      {
+        id: "brutalist",
+        title: "Cyber Brutalism",
+        tag: "2dp Бордеры",
+        desc: "Архитектурная сетка, жёсткие углы 4dp, нулевые тени и выразительные рамки 2dp.",
+        radius: 4, chipRadius: 4, border: 2, elevation: 0, recommendedMode: "dark", defaultPaletteId: "warm_ochre",
+        light: { primary:"#18181B", onPrimary:"#FAFAFA", primaryContainer:"#E4E4E7", onPrimaryContainer:"#18181B", secondary:"#D97706", secondaryContainer:"#FEF3C7", onSecondaryContainer:"#78350F", tertiary:"#0284C7", background:"#FAF9F6", onBackground:"#18181B", surface:"#FFFFFF", onSurface:"#18181B", surfaceVariant:"#F0EFEA", onSurfaceVariant:"#27272A", outline:"#18181B" },
+        dark:  { primary:"#FBBF24", onPrimary:"#202124", primaryContainer:"#382F22", onPrimaryContainer:"#FDE68A", secondary:"#E2E8F0", secondaryContainer:"#32363E", onSecondaryContainer:"#F4F4F5", tertiary:"#38BDF8", background:"#18191D", onBackground:"#F4F4F5", surface:"#23252B", onSurface:"#F4F4F5", surfaceVariant:"#2E313A", onSurfaceVariant:"#A1A1AA", outline:"#FBBF24" }
+      },
+      {
+        id: "pastel",
+        title: "Pale Mint",
+        tag: "Mint & Peach",
+        desc: "Бледная мята и персик со свежими изумрудными контурами (1.2dp) и мягкой глубиной.",
+        radius: 16, chipRadius: 12, border: 1.2, elevation: 2, recommendedMode: "light", defaultPaletteId: "pale_mint",
+        light: { primary:"#059669", onPrimary:"#FFFFFF", primaryContainer:"#DCFCE7", onPrimaryContainer:"#064E3B", secondary:"#F97316", secondaryContainer:"#FFEDD5", onSecondaryContainer:"#7C2D12", tertiary:"#10B981", background:"#F4FAF6", onBackground:"#132A20", surface:"#FFFFFF", onSurface:"#132A20", surfaceVariant:"#E7F7EE", onSurfaceVariant:"#2D5745", outline:"#10B981" },
+        dark:  { primary:"#34D399", onPrimary:"#1B2421", primaryContainer:"#233B32", onPrimaryContainer:"#A7F3D0", secondary:"#FDBA74", secondaryContainer:"#3D2E28", onSecondaryContainer:"#FFEDD5", tertiary:"#5EEAD4", background:"#1E2422", onBackground:"#E8F0EC", surface:"#272F2C", onSurface:"#E8F0EC", surfaceVariant:"#323D39", onSurfaceVariant:"#A5B8B0", outline:"#10B981" }
+      }
+    ];
+
+    const CHROME_PALETTES = [
+      { id:"classic_blue", title:"Классический синий", top:"#D2E3FC", bl:"#1A73E8", br:"#8AB4F8", lp:"#1A73E8", ls:"#185ABC", lt:"#8AB4F8", lbg:"#F8FAFD", lc:"#E8F0FE", lo:"#1A73E8", dp:"#8AB4F8", ds:"#AECBFA", dt:"#669DF6", dbg:"#202226", dsf:"#282B30" },
+      { id:"royal_cerulean", title:"Королевский лазурный", top:"#D3E3FD", bl:"#0B57D0", br:"#7CA0F2", lp:"#0B57D0", ls:"#0842A0", lt:"#7CA0F2", lbg:"#F7F9FE", lc:"#E3EDFD", lo:"#0B57D0", dp:"#A8C7FA", ds:"#7CA0F2", dt:"#4C8DF6", dbg:"#1F2228", dsf:"#272B33" },
+      { id:"deep_cobalt", title:"Глубокий кобальт", top:"#D3E2FD", bl:"#174EA6", br:"#AECBFA", lp:"#174EA6", ls:"#1A73E8", lt:"#AECBFA", lbg:"#F6F8FD", lc:"#E1EBFD", lo:"#174EA6", dp:"#AECBFA", ds:"#8AB4F8", dt:"#5A95F5", dbg:"#20232A", dsf:"#282C35" },
+      { id:"navy_denim", title:"Морской деним", top:"#D2E3FC", bl:"#283593", br:"#9FA8DA", lp:"#283593", ls:"#3949AB", lt:"#9FA8DA", lbg:"#F6F7FC", lc:"#E8EAF6", lo:"#283593", dp:"#9FA8DA", ds:"#C5CAE9", dt:"#7986CB", dbg:"#212229", dsf:"#2A2B34" },
+      { id:"cool_steel", title:"Холодная сталь", top:"#E1E7EE", bl:"#455A64", br:"#90A4AE", lp:"#455A64", ls:"#607D8B", lt:"#90A4AE", lbg:"#F7F9FA", lc:"#ECEFF1", lo:"#455A64", dp:"#B0BEC5", ds:"#90A4AE", dt:"#78909C", dbg:"#222426", dsf:"#2B2E31" },
+      { id:"pale_mint", title:"Бледная мята", top:"#D1F2EB", bl:"#0D7A68", br:"#76D7C4", lp:"#0D7A68", ls:"#10B981", lt:"#34D399", lbg:"#F4FAF6", lc:"#E7F7EE", lo:"#10B981", dp:"#6EE7B7", ds:"#34D399", dt:"#A7F3D0", dbg:"#1E2422", dsf:"#272F2C", dv:"#323D39" },
+      { id:"fresh_lime", title:"Весенний лайм", top:"#E8F8D5", bl:"#2E7D32", br:"#A5D6A7", lp:"#2E7D32", ls:"#43A047", lt:"#A5D6A7", lbg:"#F6FAF2", lc:"#E8F5E9", lo:"#2E7D32", dp:"#A5D6A7", ds:"#81C784", dt:"#66BB6A", dbg:"#202420", dsf:"#282E28" },
+      { id:"sage_olive", title:"Шалфей и олива", top:"#E9EFE6", bl:"#556B2F", br:"#C5D5C5", lp:"#556B2F", ls:"#6B8E23", lt:"#C5D5C5", lbg:"#F7FAF6", lc:"#EBF0E8", lo:"#556B2F", dp:"#C5D5C5", ds:"#A9BFA9", dt:"#8FA98F", dbg:"#222421", dsf:"#2B2E2A" },
+      { id:"warm_ochre", title:"Золотистая охра", top:"#FEF7D6", bl:"#B26A00", br:"#FDD663", lp:"#B26A00", ls:"#E37400", lt:"#FDD663", lbg:"#FCFAF4", lc:"#FEF7D6", lo:"#B26A00", dp:"#FDD663", ds:"#FEE180", dt:"#FBC02D", dbg:"#25231F", dsf:"#2E2B25" },
+      { id:"terracotta_peach", title:"Терракота и персик", top:"#FCECE0", bl:"#A85324", br:"#F8B68E", lp:"#A85324", ls:"#D97706", lt:"#F8B68E", lbg:"#FAF6F2", lc:"#FCECE0", lo:"#A85324", dp:"#F8B68E", ds:"#FDBA74", dt:"#FB923C", dbg:"#252220", dsf:"#2F2A27" },
+      { id:"sand_taupe", title:"Тёплый песок", top:"#F5ECE5", bl:"#6D4C41", br:"#D7CCC8", lp:"#6D4C41", ls:"#8D6E63", lt:"#D7CCC8", lbg:"#FAF7F5", lc:"#EFEBE9", lo:"#6D4C41", dp:"#D7CCC8", ds:"#BCAAA4", dt:"#A1887F", dbg:"#242221", dsf:"#2D2B29" },
+      { id:"blush_rose", title:"Нежная роза", top:"#FCE8E6", bl:"#C2185B", br:"#F8BBD0", lp:"#C2185B", ls:"#E91E63", lt:"#F8BBD0", lbg:"#FAF5F6", lc:"#FCE4EC", lo:"#C2185B", dp:"#F8BBD0", ds:"#F48FB1", dt:"#EC407A", dbg:"#252123", dsf:"#2E282B" },
+      { id:"dusty_mauve", title:"Пыльный мокко", top:"#F3E5F5", bl:"#5C5470", br:"#DBD8E3", lp:"#5C5470", ls:"#352F44", lt:"#DBD8E3", lbg:"#F9F7FA", lc:"#F2EFF5", lo:"#5C5470", dp:"#DBD8E3", ds:"#B9B4C7", dt:"#8F8A9E", dbg:"#232226", dsf:"#2B2A2F" },
+      { id:"plum_lilac", title:"Слива и сирень", top:"#F3E8FD", bl:"#7B1FA2", br:"#CE93D8", lp:"#7B1FA2", ls:"#8E24AA", lt:"#CE93D8", lbg:"#F9F5FC", lc:"#F3E5F5", lo:"#7B1FA2", dp:"#CE93D8", ds:"#BA68C8", dt:"#AB47BC", dbg:"#242126", dsf:"#2D2930" },
+      { id:"royal_violet", title:"Королевский фиолетовый", top:"#EDE7F6", bl:"#512DA8", br:"#B39DDB", lp:"#512DA8", ls:"#5E35B1", lt:"#B39DDB", lbg:"#F8F6FB", lc:"#EDE7F6", lo:"#512DA8", dp:"#B39DDB", ds:"#9575CD", dt:"#7E57C2", dbg:"#232127", dsf:"#2B2931" },
+      { id:"custom_accent", title:"Студийный авторский", top:"#D0E7DF", bl:"#10B981", br:"#FDBA74", lp:"#059669", ls:"#F97316", lt:"#34D399", lbg:"#F4FAF6", lc:"#E7F7EE", lo:"#10B981", dp:"#34D399", ds:"#FDBA74", dt:"#6EE7B7", dbg:"#1E2422", dsf:"#272F2C", dv:"#323D39" }
+    ];
+
+    let state = {
+      styleId: "obsidian_neon",
+      nightMode: "dark",
+      layout: "bento",
+      paletteId: null // null = use base ThemeStyle colors
+    };
+
+    function resolveScheme() {
+      const style = DESIGN_STYLES.find(s => s.id === state.styleId);
+      if (!state.paletteId) {
+        return { style, palette: null, tokens: style[state.nightMode] };
+      }
+      const p = CHROME_PALETTES.find(x => x.id === state.paletteId);
+      const isDark = state.nightMode === "dark";
+      const tokens = isDark ? {
+        primary: p.dp, onPrimary: "#1E2024", primaryContainer: p.dv || "#35373B", onPrimaryContainer: "#E8EAED",
+        secondary: p.ds, secondaryContainer: p.dv || "#35373B", onSecondaryContainer: "#E8EAED",
+        tertiary: p.dt, background: p.dbg, onBackground: "#E8EAED",
+        surface: p.dsf, onSurface: "#E8EAED", surfaceVariant: p.dv || "#35373B", onSurfaceVariant: "#9AA0A6",
+        outline: p.dp
+      } : {
+        primary: p.lp, onPrimary: "#FFFFFF", primaryContainer: p.lc, onPrimaryContainer: "#0F172A",
+        secondary: p.ls, secondaryContainer: p.lc, onSecondaryContainer: "#0F172A",
+        tertiary: p.lt, background: p.lbg, onBackground: "#1E2024",
+        surface: "#FFFFFF", onSurface: "#1E2024", surfaceVariant: p.lc, onSurfaceVariant: "#475569",
+        outline: p.lo
+      };
+      return { style, palette: p, tokens };
+    }
+
+    function applyRootVariables() {
+      const { style, palette, tokens } = resolveScheme();
+      const root = document.documentElement.style;
+      root.setProperty("--primary", tokens.primary);
+      root.setProperty("--on-primary", tokens.onPrimary);
+      root.setProperty("--primary-container", tokens.primaryContainer);
+      root.setProperty("--on-primary-container", tokens.onPrimaryContainer);
+      root.setProperty("--secondary", tokens.secondary);
+      root.setProperty("--secondary-container", tokens.secondaryContainer);
+      root.setProperty("--on-secondary-container", tokens.onSecondaryContainer);
+      root.setProperty("--tertiary", tokens.tertiary);
+      root.setProperty("--bg", tokens.background);
+      root.setProperty("--on-bg", tokens.onBackground);
+      root.setProperty("--surface", tokens.surface);
+      root.setProperty("--on-surface", tokens.onSurface);
+      root.setProperty("--surface-variant", tokens.surfaceVariant);
+      root.setProperty("--on-surface-variant", tokens.onSurfaceVariant);
+      root.setProperty("--outline", tokens.outline);
+      root.setProperty("--card-radius", style.radius + "px");
+      root.setProperty("--chip-radius", style.chipRadius + "px");
+      root.setProperty("--border-width", style.border + "px");
+      root.setProperty("--shadow", style.elevation === 0 ? "none" : `0 ${style.elevation * 2}px ${style.elevation * 6}px rgba(0,0,0,0.22)`);
+
+      document.getElementById("btn-dark").classList.toggle("active", state.nightMode === "dark");
+      document.getElementById("btn-light").classList.toggle("active", state.nightMode === "light");
+      document.getElementById("layout-bento").classList.toggle("active", state.layout === "bento");
+      document.getElementById("layout-grid").classList.toggle("active", state.layout === "grid");
+      document.getElementById("layout-tiles").classList.toggle("active", state.layout === "tiles");
+
+      const layoutLabel = state.layout === "bento" ? "Bento" : state.layout === "grid" ? "Поиск и Сетка" : "Живые плитки";
+      document.getElementById("active-config-label").textContent =
+        `${style.title} • ${state.nightMode === "dark" ? "Dark" : "Light"}${palette ? " • " + palette.title : ""} • ${layoutLabel}`;
+      document.getElementById("preview-title").textContent = style.title;
+      document.getElementById("preview-tokens-line").textContent =
+        `radius: ${style.radius}dp • chip: ${style.chipRadius}dp • border: ${style.border}dp • elevation: ${style.elevation}dp`;
+      document.getElementById("preview-palette-badge").textContent =
+        palette ? `Акцент: ${palette.title}` : "Базовая палитра стиля";
+    }
+
+    function renderStyleCards() {
+      const container = document.getElementById("theme-variants-grid");
+      container.innerHTML = DESIGN_STYLES.map(s => {
+        const t = s[state.nightMode];
+        const active = state.styleId === s.id ? "active" : "";
+        return `
+          <div class="card style-card ${active}" onclick="selectStyle('${s.id}')" style="border-radius:${s.radius}px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <h3 style="font-size:16px;">${s.title}</h3>
+              <span class="badge">${s.tag}</span>
+            </div>
+            <p class="section-sub" style="margin:8px 0 10px; font-size:13px;">${s.desc}</p>
+            <div class="mono-small">R:${s.radius}dp · B:${s.border}dp · E:${s.elevation}dp</div>
+            <div class="swatches">
+              <span class="swatch" title="primary" style="background:${t.primary}"></span>
+              <span class="swatch" title="secondary" style="background:${t.secondary}"></span>
+              <span class="swatch" title="tertiary" style="background:${t.tertiary}"></span>
+              <span class="swatch" title="background" style="background:${t.background}"></span>
+              <span class="swatch" title="surface" style="background:${t.surface}"></span>
+              <span class="swatch" title="outline" style="background:${t.outline}"></span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPreviewBody() {
+      const body = document.getElementById("preview-body");
+      if (state.layout === "bento") {
+        body.innerHTML = `
+          <div class="bento-grid">
+            <div class="card" style="background:var(--primary-container); color:var(--on-primary-container);">
+              <span class="badge">HERO FOCUS</span>
+              <h3 style="margin-top:10px; font-size:18px;">Главный рабочий модуль</h3>
+              <p style="font-size:13px; opacity:0.88; margin:6px 0 14px;">Акцентная карточка с быстрым запуском сценария и статус-индикатором.</p>
+              <button class="btn active">Запустить действие</button>
+            </div>
+            <div class="card">
+              <div class="mono-small">AI ASSISTANT</div>
+              <h4 style="margin-top:6px;">Быстрые пресеты</h4>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:10px;">
+                <span class="pill">Портрет 8K</span>
+                <span class="pill">Концепт</span>
+                <span class="pill">Синтез</span>
+              </div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card" style="padding:14px;"><strong>Редактура и апскейл</strong><div class="mono-small">Inpaint · Restore · Redactor</div></div>
+            <div class="card" style="padding:14px;"><strong>Память и промпты</strong><div class="mono-small">Room SQLite ↔ Cloud Sync</div></div>
+          </div>
+        `;
+      } else if (state.layout === "grid") {
+        body.innerHTML = `
+          <div class="card" style="padding:12px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="color:var(--on-surface-variant); font-size:13px;">Поиск по инструментам и фильтрам...</span>
+            <span class="pill">Все категории</span>
+          </div>
+          <div class="tile-grid">
+            ${["Генератор", "Фоторедактор", "Инпейнт", "Фейссвоп", "Музыка ИИ", "Видео ИИ"].map((name, i) => `
+              <div class="card" style="padding:14px;">
+                <span class="badge">${i % 2 === 0 ? "AI" : "TOOL"}</span>
+                <h4 style="margin-top:8px;">${name}</h4>
+                <div class="mono-small" style="margin-top:4px;">48dp touch target</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="tile-grid">
+            ${[
+              ["Студия Артов", "Flux Realism • 8K"],
+              ["Джемма Чат", "Онлайн • Память активна"],
+              ["Голос ИИ", "3 персонажа готовы"],
+              ["Музыка", "115 BPM Trip-Hop"],
+              ["Галерея", "Локальный архив"],
+              ["База знаний", "14 концептов"]
+            ].map(([title, ticker]) => `
+              <div class="card" style="padding:14px; background:var(--surface-variant);">
+                <div style="font-weight:700; font-family:var(--font-display);">${title}</div>
+                <div class="mono-small" style="margin-top:8px; color:var(--primary);">${ticker}</div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }
+    }
+
+    function renderPalettes() {
+      const grid = document.getElementById("palettes-grid");
+      grid.innerHTML = CHROME_PALETTES.map(p => {
+        const active = state.paletteId === p.id ? "active" : "";
+        return `
+          <div class="palette-card ${active}" onclick="selectPalette('${p.id}')">
+            <div class="chrome-circle">
+              <div class="chrome-top" style="background:${p.top}"></div>
+              <div class="chrome-bl" style="background:${p.bl}"></div>
+              <div class="chrome-br" style="background:${p.br}"></div>
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:13.5px;">${p.title}</div>
+              <div class="mono-small">${p.bl} · ${p.br}</div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const { style, palette, tokens } = resolveScheme();
+      document.getElementById("selected-palette-title").textContent =
+        `Токены: ${palette ? palette.title : style.title} (${state.nightMode === "dark" ? "Dark" : "Light"})`;
+
+      const rows = Object.entries(tokens).map(([key, val]) => `
+        <tr>
+          <td><code>${key}</code></td>
+          <td><span class="swatch" style="display:inline-block; vertical-align:middle; width:20px; height:20px; background:${val}; margin-right:8px;"></span><code>${val}</code></td>
+          <td><button class="btn" style="min-height:30px; padding:4px 10px; font-size:11.5px;" onclick="copyText('${val}')">Копировать</button></td>
+        </tr>
+      `).join("");
+      document.getElementById("tokens-table").innerHTML = `
+        <thead><tr><th>Material 3 Role</th><th>HEX Значение</th><th>Действие</th></tr></thead>
+        <tbody>${rows}</tbody>
+      `;
+    }
+
+    function buildAiStudioPrompt() {
+      return `Перенеси в этот проект дизайн-систему "Studio Design Kit 2.0":
+
+1. ПОВЕРХНОСТИ И 4 ВИЗУАЛЬНЫХ СТИЛЯ (ThemeStyle + LocalStudioTokens):
+- OBSIDIAN_NEON ("Obsidian Studio"): тёмный фон #0F1218, карточки #161A22, акценты #34D399 / #38BDF8 / #A78BFA; светлый #F3F6FA / #FFFFFF / #047857; radius=18dp, chip=12dp, border=1dp, elevation=4dp.
+- MINIMALIST ("Paper Minimal"): светлый бумажный #FAFAFB / #FFFFFF / #0F172A, мягкий тёмный #202124 / #292A2D / #E2E8F0; radius=12dp, chip=8dp, border=1dp, elevation=0dp.
+- BRUTALIST ("Cyber Brutalism"): светлый #FAF9F6 / #18181B / #D97706, тёмный #18191D / #23252B / #FBBF24; radius=4dp, chip=4dp, border=2dp, elevation=0dp.
+- PASTEL ("Pale Mint"): светлый #F4FAF6 / #FFFFFF / #059669 / #F97316, тёмный #1E2422 / #272F2C / #34D399 / #FDBA74; radius=16dp, chip=12dp, border=1.2dp, elevation=2dp.
+
+2. ТИПОГРАФИКА:
+- Display/Headlines: Space Grotesk
+- Body/Labels: Plus Jakarta Sans
+- Tech/Tags/Code: JetBrains Mono
+(В Android установи .ttf локально в res/font/ через skill android-typography / font-util).
+
+3. БЛОК ИЗ 16 SPLIT-ПАЛИТР (ChromePalettes) И РЕЖИМ ДЕНЬ/НОЧЬ:
+- Реализуй ChromePalette(id, title, topHalfColor, bottomLeftColor, bottomRightColor, lightColorScheme, darkColorScheme) со светлой схемой и мягкой графитовой тёмной темой (без чистого #000000).
+- Поддержи 16 палитр: Classic Blue (#1A73E8), Royal Cerulean (#0B57D0), Deep Cobalt (#174EA6), Navy Denim (#283593), Cool Steel (#455A64), Pale Mint (#0D7A68), Fresh Lime (#2E7D32), Sage Olive (#556B2F), Warm Ochre (#B26A00), Terracotta Peach (#A85324), Sand Taupe (#6D4C41), Blush Rose (#C2185B), Dusty Mauve (#5C5470), Plum Lilac (#7B1FA2), Royal Violet (#512DA8), Custom Accent (#10B981/#FDBA74).
+
+4. АДАПТИВНАЯ SCAFFOLD-ОБОЛОЧКА И НАВИГАЦИЯ:
+- Создай единый корневой Scaffold для всех разделов приложения (не скрывай навигацию на внутренних экранах).
+- Используй BoxWithConstraints (порог 600.dp): на узких экранах — нижний NavigationBar, на широких — левый NavigationRail + кнопки настроек/профиля/темы.
+- Обязательно передай Modifier.padding(innerPadding).consumeWindowInsets(innerPadding) контейнеру контента, чтобы исключить двойные системные отступы.
+- Минимальный размер тач-таргетов >= 48.dp.
+
+5. КАСТОМАЙЗЕР ВНЕШНЕГО ВИДА (ThemePickerDialog) И 3 МАКЕТА ГЛАВНОГО ЭКРАНА:
+- Добавь ThemeManager с сохранением ThemeStyle, NightModeOption (Light/Dark/System), ChromePalette и HomeLayoutMode (Bento / Searchable Grid / Compact Tiles) в SharedPreferences (или localStorage для Web).`;
+    }
+
+    function selectStyle(id) {
+      state.styleId = id;
+      const s = DESIGN_STYLES.find(x => x.id === id);
+      state.nightMode = s.recommendedMode;
+      state.paletteId = null;
+      refresh();
+    }
+    function selectPalette(id) {
+      state.paletteId = id;
+      refresh();
+    }
+    function resetPaletteOverride() {
+      state.paletteId = null;
+      refresh();
+    }
+    function setNightMode(mode) {
+      state.nightMode = mode;
+      refresh();
+    }
+    function setLayout(layout) {
+      state.layout = layout;
+      refresh();
+    }
+
+    function copyText(text) {
+      navigator.clipboard?.writeText(text).then(() => {
+        const el = document.getElementById("copy-status");
+        if (el) el.textContent = "Скопировано в буфер обмена!";
+        setTimeout(() => { if (el) el.textContent = ""; }, 2200);
+      });
+    }
+    function copyAiStudioPrompt() { copyText(buildAiStudioPrompt()); }
+    function copyCurrentCssTokens() {
+      const { style, tokens } = resolveScheme();
+      const css = Object.entries(tokens).map(([k, v]) => `  --${k.replace(/[A-Z]/g, m => "-" + m.toLowerCase())}: ${v};`).join("\n");
+      copyText(`:root {\n${css}\n  --card-radius: ${style.radius}px;\n  --border-width: ${style.border}px;\n}`);
+    }
+    function copyCurrentKotlinScheme() {
+      const { style, palette, tokens } = resolveScheme();
+      const fn = state.nightMode === "dark" ? "darkColorScheme" : "lightColorScheme";
+      const hex = v => "Color(0xFF" + v.replace("#", "").toUpperCase() + ")";
+      const code = `// ${palette ? palette.title : style.title} (${state.nightMode})\nval CustomScheme = ${fn}(\n` +
+        Object.entries(tokens).map(([k, v]) => `    ${k} = ${hex(v)},`).join("\n") +
+        `\n)`;
+      copyText(code);
+    }
+
+    function refresh() {
+      applyRootVariables();
+      renderStyleCards();
+      renderPreviewBody();
+      renderPalettes();
+    }
+
+    document.getElementById("ai-studio-prompt-text").textContent = buildAiStudioPrompt();
+    refresh();
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "entities": {
+    "VaultMeta": {
+      "title": "VaultMeta",
+      "description": "Zero-knowledge E2EE key-derivation salt and verification canary stored per user",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "kdfSaltBase64": { "type": "string", "description": "Base64-encoded 16+ byte PBKDF2 salt" },
+        "kdfIterations": { "type": "integer", "description": "PBKDF2 iteration count" },
+        "canaryCipherBase64": { "type": "string", "description": "AES-256-GCM encrypted verification token" },
+        "keyVersion": { "type": "integer", "description": "Key rotation version" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "kdfSaltBase64", "kdfIterations", "canaryCipherBase64", "keyVersion", "createdAt", "updatedAt"]
+    },
+    "EncryptedNote": {
+      "title": "EncryptedNote",
+      "description": "End-to-end encrypted voice note document synced across user devices",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "syncVersion": { "type": "integer", "description": "Monotonic sync revision counter" },
+        "clientUpdatedAt": { "type": "integer", "description": "Client modification epoch milliseconds" },
+        "deleted": { "type": "boolean", "description": "Tombstone flag for cross-device deletion sync" },
+        "e2eeKeyVersion": { "type": "integer", "description": "E2EE key version used for encryptedPayload" },
+        "encryptedPayload": { "type": "string", "description": "AES-256-GCM encrypted JSON note payload" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation (FieldValue.serverTimestamp())" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update (FieldValue.serverTimestamp())" }
+      },
+      "required": ["userId", "syncVersion", "clientUpdatedAt", "deleted", "e2eeKeyVersion", "encryptedPayload", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/vault/{vaultDocId}": {
+      "schema": { "$ref": "#/entities/VaultMeta" },
+      "description": "Per-user E2EE vault metadata document (id=meta)"
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/EncryptedNote" },
+      "description": "Per-user E2EE encrypted notes collection synced across devices"
+    }
+  }
+}

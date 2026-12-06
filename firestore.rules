@@ -1,0 +1,114 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidVaultMeta(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.kdfSaltBase64 is string &&
+             data.kdfSaltBase64.size() >= 16 &&
+             data.kdfSaltBase64.size() <= 128 &&
+             data.kdfIterations is int &&
+             data.kdfIterations >= 100000 &&
+             data.kdfIterations <= 1000000 &&
+             data.canaryCipherBase64 is string &&
+             data.canaryCipherBase64.size() >= 16 &&
+             data.canaryCipherBase64.size() <= 512 &&
+             data.keyVersion is int &&
+             data.keyVersion >= 1 &&
+             data.keyVersion <= 100;
+    }
+
+    function isValidEncryptedNote(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.syncVersion is int &&
+             data.syncVersion >= 1 &&
+             data.clientUpdatedAt is int &&
+             data.clientUpdatedAt >= 0 &&
+             data.deleted is bool &&
+             data.e2eeKeyVersion is int &&
+             data.e2eeKeyVersion >= 1 &&
+             data.e2eeKeyVersion <= 100 &&
+             data.encryptedPayload is string &&
+             data.encryptedPayload.size() >= 16 &&
+             data.encryptedPayload.size() <= 500000;
+    }
+
+    match /users/{userId}/vault/{vaultDocId} {
+      allow get: if isOwner(userId) && isValidId(vaultDocId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       vaultDocId == 'meta' &&
+                       incoming().keys().hasAll(['userId', 'kdfSaltBase64', 'kdfIterations', 'canaryCipherBase64', 'keyVersion', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'kdfSaltBase64', 'kdfIterations', 'canaryCipherBase64', 'keyVersion', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidVaultMeta(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       vaultDocId == 'meta' &&
+                       isValidVaultMeta(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['kdfSaltBase64', 'kdfIterations', 'canaryCipherBase64', 'keyVersion', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(vaultDocId);
+    }
+
+    match /users/{userId}/notes/{noteId} {
+      allow get: if isOwner(userId) && isValidId(noteId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       incoming().keys().hasAll(['userId', 'syncVersion', 'clientUpdatedAt', 'deleted', 'e2eeKeyVersion', 'encryptedPayload', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'syncVersion', 'clientUpdatedAt', 'deleted', 'e2eeKeyVersion', 'encryptedPayload', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp &&
+                       incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       isValidEncryptedNote(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(noteId) &&
+                       isValidEncryptedNote(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp &&
+                       incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['syncVersion', 'clientUpdatedAt', 'deleted', 'e2eeKeyVersion', 'encryptedPayload', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(noteId);
+    }
+  }
+}
